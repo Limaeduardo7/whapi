@@ -1,0 +1,125 @@
+{
+  "name": "Lembretes WhatsApp CRM - Simples",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Executar às 9h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/whapi-crm/databases/(default)/documents/compras",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "options": {}
+      },
+      "id": "get-compras",
+      "name": "Buscar Compras",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [460, 300],
+      "credentials": {
+        "googleApi": {
+          "id": "SUA_CREDENCIAL_ID",
+          "name": "Firebase WhatsApp CRM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const hoje = new Date();\nhoje.setHours(0, 0, 0, 0);\n\nconst items = $input.all();\nconst output = [];\n\n// Processar documentos do Firestore\nconst documentos = items[0]?.json?.documents || [];\n\nfor (const doc of documentos) {\n  const fields = doc.fields || {};\n  \n  // Extrair dados\n  const status = fields.status?.stringValue || 'aberto';\n  if (status === 'pago') continue;\n  \n  const vencimento = fields.vencimento?.stringValue;\n  if (!vencimento) continue;\n  \n  const vencDate = new Date(vencimento + 'T00:00:00');\n  vencDate.setHours(0, 0, 0, 0);\n  \n  const diffTime = vencDate - hoje;\n  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));\n  \n  // Regras: 3 dias antes, hoje, 1 dia após\n  const deveEnviar = diffDays === 3 || diffDays === 0 || diffDays === -1;\n  if (!deveEnviar) continue;\n  \n  // Extrair campos\n  const nomeCliente = fields.nome_cliente?.stringValue || 'Cliente';\n  const telefone = fields.telefone?.stringValue || '';\n  const descricao = fields.descricao?.stringValue || 'Compra';\n  const valorCentavos = fields.valor_centavos?.integerValue || 0;\n  const formaPagamento = fields.forma_pagamento?.stringValue || '';\n  const parcelas = fields.parcelas?.integerValue || null;\n  \n  // Formatar valor\n  const valor = (valorCentavos / 100).toFixed(2).replace('.', ',');\n  const vencFormatado = vencDate.toLocaleDateString('pt-BR');\n  \n  // Tipo de mensagem\n  let tipoMensagem, emoji, statusMsg;\n  if (diffDays === 3) {\n    tipoMensagem = 'lembrete_amigavel';\n    emoji = '📅';\n    statusMsg = '⏰ Vence em 3 dias';\n  } else if (diffDays === 0) {\n    tipoMensagem = 'lembrete_urgente';\n    emoji = '⏰';\n    statusMsg = '🔔 Vence HOJE';\n  } else if (diffDays === -1) {\n    tipoMensagem = 'cobranca';\n    emoji = '🚨';\n    statusMsg = '⚠️ Vencida há 1 dia';\n  }\n  \n  // Montar mensagem\n  let mensagem = `${emoji} Olá *${nomeCliente}*! 👋\\n\\n`;\n  \n  if (tipoMensagem === 'lembrete_amigavel') {\n    mensagem += `Este é um lembrete amigável sobre o vencimento da sua compra.\\n\\n`;\n  } else if (tipoMensagem === 'lembrete_urgente') {\n    mensagem += `⚡ Atenção: Sua compra vence *HOJE*!\\n\\n`;\n  } else {\n    mensagem += `⚠️ Sua compra está com *1 dia de atraso*.\\n\\n`;\n  }\n  \n  mensagem += `📋 *Detalhes da compra:*\\n`;\n  mensagem += `• Descrição: ${descricao}\\n`;\n  \n  if (formaPagamento) {\n    const fpLabel = {\n      'cartao': 'Cartão de crédito',\n      'boleto': 'Boleto',\n      'pix': 'PIX',\n      'dinheiro_parcelado': 'Dinheiro parcelado'\n    }[formaPagamento] || formaPagamento;\n    mensagem += `• Forma de pagamento: ${fpLabel}\\n`;\n  }\n  \n  if (parcelas && parcelas > 1) {\n    mensagem += `• Parcelas: ${parcelas}x\\n`;\n  }\n  \n  mensagem += `• Valor: R$ ${valor}\\n`;\n  mensagem += `• Vencimento: ${vencFormatado}\\n`;\n  mensagem += `• Status: ${statusMsg}\\n\\n`;\n  \n  if (tipoMensagem === 'cobranca') {\n    mensagem += `Por favor, regularize o pagamento o quanto antes. 🙏\\n\\n`;\n  } else {\n    mensagem += `Por gentileza, realize o pagamento até a data acordada. `;\n    mensagem += `Caso já tenha efetuado, favor desconsiderar. 🙏\\n\\n`;\n  }\n  \n  mensagem += `_Atenciosamente,_\\n_Equipe de Atendimento_`;\n  \n  // Normalizar telefone\n  let tel = telefone.replace(/\\D/g, '');\n  if (tel && !tel.startsWith('55')) {\n    tel = '55' + tel;\n  }\n  \n  if (!tel || tel.length < 12) {\n    console.log(`Telefone inválido: ${tel}`);\n    continue;\n  }\n  \n  // Extrair ID do documento\n  const compraId = doc.name.split('/').pop();\n  \n  output.push({\n    json: {\n      telefone: tel,\n      mensagem: mensagem,\n      compra_id: compraId,\n      nome_cliente: nomeCliente,\n      tipo_mensagem: tipoMensagem,\n      dias_vencimento: diffDays\n    }\n  });\n}\n\nconsole.log(`Enviando ${output.length} mensagens`);\nreturn output;"
+      },
+      "id": "filter-format",
+      "name": "Filtrar e Formatar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/message/sendText/lembretes-crm",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"number\": $json.telefone,\n  \"text\": $json.mensagem\n} }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 5000
+            }
+          }
+        }
+      },
+      "id": "send-whatsapp",
+      "name": "Enviar WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [900, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SUA_CREDENCIAL_EVOLUTION_ID",
+          "name": "Evolution API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Executar às 9h": {
+      "main": [
+        [
+          {
+            "node": "Buscar Compras",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Compras": {
+      "main": [
+        [
+          {
+            "node": "Filtrar e Formatar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar e Formatar": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2025-01-17T00:00:00.000Z",
+  "versionId": "1"
+}

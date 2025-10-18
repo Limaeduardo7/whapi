@@ -1,0 +1,4630 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>whaPI — Login + CRM Unificado (Firebase)</title>
+  
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>whaPI — Login + CRM Unificado (Firebase)</title>
+  <style>
+    /* === Login/Cadastro Styles === */
+    body{
+      background: linear-gradient(135deg, #0a0a0b 0%, #1a1a1f 100%);
+      color:#f1f1f3;
+      font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Arial, sans-serif;
+      margin:0;
+      display:flex;
+      min-height:100vh;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .card{
+      background: rgba(19, 19, 22, 0.95);
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(255, 122, 0, 0.2);
+      border-radius:20px;
+      padding:40px 32px 60px;
+      max-width:480px;
+      width:100%;
+      display:none;
+      position:relative;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 122, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover{
+      border-color: rgba(255, 122, 0, 0.3);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6), 0 0 50px rgba(255, 122, 0, 0.15);
+    }
+
+    h1{
+      margin:0 0 24px;
+      color:#FF7A00;
+      font-size:28px;
+      font-weight:700;
+      letter-spacing:-0.5px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    h1::before{
+      content:'🔐';
+      font-size:32px;
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      color:#b7b7c2;
+      margin:16px 0 6px;
+      font-weight:500;
+      letter-spacing:0.3px;
+    }
+
+    input{
+      width:100%;
+      padding:14px 16px;
+      border:1px solid #2b2b33;
+      border-radius:12px;
+      background:#0c0c0f;
+      color:#f1f1f3;
+      font-size:15px;
+      transition: all 0.2s ease;
+      outline:none;
+    }
+
+    input:focus{
+      border-color:#FF7A00;
+      box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
+      background:#0f0f12;
+    }
+
+    input::placeholder{
+      color:#5a5a64;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:end;
+    }
+
+    button{
+      padding:14px 24px;
+      border-radius:12px;
+      font-weight:600;
+      border:none;
+      background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
+      color:#000;
+      cursor:pointer;
+      text-align:center;
+      font-size:15px;
+      transition: all 0.2s ease;
+      position:relative;
+      overflow:hidden;
+    }
+
+    button:hover{
+      transform:translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 122, 0, 0.4);
+    }
+
+    button:active{
+      transform:translateY(0);
+    }
+
+    .btn-secondary{
+      background: linear-gradient(135deg, #1a1a1f 0%, #2a2a2f 100%);
+      color:#FF7A00;
+      border:1px solid #2b2b33;
+    }
+
+    .btn-secondary:hover{
+      background: linear-gradient(135deg, #2a2a2f 0%, #3a3a3f 100%);
+      border-color:#FF7A00;
+    }
+
+    .msg{
+      margin-top:16px;
+      font-size:14px;
+      opacity:0;
+      min-height:20px;
+      transition:opacity .3s ease;
+      padding:12px;
+      border-radius:10px;
+      font-weight:500;
+    }
+
+    .msg.ok{
+      color:#7CFF6B;
+      background:rgba(124, 255, 107, 0.1);
+      border:1px solid rgba(124, 255, 107, 0.2);
+      opacity:1;
+    }
+
+    .msg.err{
+      color:#FF8A8A;
+      background:rgba(255, 138, 138, 0.1);
+      border:1px solid rgba(255, 138, 138, 0.2);
+      opacity:1;
+    }
+
+    .hint{
+      font-size:13px;
+      color:#8a8a94;
+      margin-top:12px;
+      padding:12px;
+      background:rgba(255, 122, 0, 0.05);
+      border-radius:10px;
+      border-left:3px solid #FF7A00;
+    }
+
+    .hint b{
+      color:#FF7A00;
+    }
+
+    .cta{
+      position:absolute;
+      bottom:20px;
+      left:32px;
+      color:#FFD400;
+      text-decoration:none;
+      font-weight:600;
+      font-size:13px;
+      padding:8px 0;
+      transition: all 0.2s ease;
+      border-bottom:2px solid transparent;
+    }
+
+    .cta:hover{
+      color:#FFE54D;
+      border-bottom-color:#FFD400;
+    }
+
+    .cta:active,.cta:focus{outline:none}
+
+    .row-end{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+
+    .tiny{
+      font-size:13px;
+      opacity:.9;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:#b7b7c2;
+    }
+
+    .tiny input[type="checkbox"]{
+      width:auto;
+      cursor:pointer;
+      accent-color:#FF7A00;
+    }
+
+    .link{
+      background:transparent;
+      color:#FFD400;
+      border:1px solid #2b2b33;
+    }
+
+    .iconbtn{
+      background: linear-gradient(135deg, #1a1a1f 0%, #2a2a2f 100%);
+      color:#f1f1f3;
+      border:1px solid #2b2b33;
+      padding:14px 20px;
+      border-radius:12px;
+      transition: all 0.2s ease;
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    .iconbtn:hover{
+      background: linear-gradient(135deg, #2a2a2f 0%, #3a3a3f 100%);
+      border-color:#FF7A00;
+      color:#FF7A00;
+    }
+
+    hr{
+      margin:24px 0;
+      border:none;
+      border-top:1px solid rgba(255, 122, 0, 0.2);
+    }
+
+    /* Responsividade */
+    @media (max-width: 600px){
+      .card{
+        padding:32px 24px 60px;
+      }
+      h1{
+        font-size:24px;
+      }
+      .cta{
+        left:24px;
+      }
+    }
+  </style>
+
+  <!-- Styles do CRM incorporados -->
+  <style>
+:root{
+      --bg:#0f0f10; --card:#131316; --borda:#2b2b33; --txt:#f1f1f3; --muted:#b7b7c2; --pri:#FF7A00;
+      --amarelo:#FFD400; --laranja:#FF7A00; --preto:#0b0b0b; --preto2:#151515;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui, Arial, sans-serif}
+    .wrap{max-width:920px;margin:0 auto;padding:18px}
+    h1{margin:0 0 16px;color:var(--pri)}
+    h2{margin:0 0 12px;color:var(--laranja);font-size:20px}
+    .card{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:14px}
+    label{display:block;font-size:12px;color:var(--muted);margin:6px 0 4px}
+    input, textarea, select{width:100%;padding:10px;border:1px solid var(--borda);border-radius:8px;background:#0c0c0f;color:var(--txt)}
+    textarea{min-height:90px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media(max-width:860px){.row{grid-template-columns:1fr}}
+    .btn{background:var(--pri);color:#111;border:1px solid var(--borda);padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn.alt{background:#0f0f12;color:var(--pri)}
+    .btn.ghost{background:transparent;color:var(--txt);border-color:var(--borda)}
+    .muted{color:var(--muted);font-size:12px;margin-top:8px}
+    .list{margin-top:14px;display:grid;gap:10px}
+    .cli-btn{display:block;width:100%;text-align:left;background:#0f0f12;border:1px solid var(--borda);color:var(--txt);padding:12px;border-radius:10px;cursor:pointer;font-weight:700}
+    .stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .kv{display:grid;grid-template-columns:160px 1fr;gap:8px;font-size:13px;margin-top:10px}
+    .kv div{padding:6px 8px;border-bottom:1px dashed var(--borda)}
+    .kv div b{color:var(--laranja)}
+    .hidden{display:none !important}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .pill{font-size:12px;padding:6px 10px;border:1px solid var(--borda);border-radius:999px;background:#0f0f12;color:#ddd}
+    .table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+    .table th,.table td{border-bottom:1px dashed var(--borda);padding:8px;text-align:left}
+    .empty{font-size:13px;color:#9b9ba3;margin-top:6px}
+    .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    @media(max-width:860px){.row-3{grid-template-columns:1fr}}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .btn.small{padding:6px 10px;border-radius:8px;font-size:12px}
+  
+    /* ===== Responsividade ===== */
+    @media (max-width: 980px){
+      .wrap{padding:14px}
+    }
+    @media (max-width: 720px){
+      .topbar{flex-wrap:wrap; gap:8px}
+      .topbar .pill{margin-top:6px}
+      .stack{gap:8px}
+      .btn{width:100%}
+    }
+    @media (max-width: 600px){
+      .row{grid-template-columns:1fr}
+      .row-3{grid-template-columns:1fr}
+      .kv{grid-template-columns:1fr}
+      .kv div{padding:10px 8px}
+      .pill{font-size:11px}
+    }
+    @media (max-width: 420px){
+      .wrap{padding:12px}
+      h1{font-size:22px}
+      h2{font-size:18px}
+      label{font-size:11px}
+      .btn{font-size:14px}
+      .kv{font-size:12px}
+    }
+
+    /* Botões e inputs com alvo de toque confortável */
+    .btn{min-height:44px}
+    input, textarea, select{min-height:40px}
+
+    /* Foco visível para acessibilidade */
+    :is(button, input, textarea, select):focus-visible{
+      outline:2px solid var(--laranja);
+      outline-offset:2px;
+    }
+
+    /* Tabela responsiva: rolagem horizontal quando necessário */
+    #historico{overflow-x:auto}
+    #historico .table{min-width: 980px}
+
+  
+/* === whaPI brand (compact) === */
+.topbar-brand{display:flex;align-items:center;gap:8px}
+.topbar-logo{height:28px;width:auto;border-radius:8px;box-shadow:0 0 0 1px var(--borda)}
+.topbar-title{font-size:16px;letter-spacing:.3px;color:var(--txt);font-weight:700;white-space:nowrap}
+.topbar-title .dot{color:var(--pri);margin:0 .5px}
+@media (max-width:720px){
+  .topbar-logo{height:24px}
+  .topbar-title{font-size:15px}
+}
+  </style>
+
+  <style>
+    #crmApp { display:none; }
+    .logout-btn{ background:#0f0f12;color:#fff;border:1px solid #2b2b33;padding:8px 12px;border-radius:8px;cursor:pointer }
+  </style>
+
+  <!-- Overrides: ocupar toda a página + checkbox normal -->
+  <style id="responsive-full-overrides">
+    /* Ocupar toda a altura da página e centralizar os cartões com respiro */
+    html, body{height:100%}
+    body{
+      display:block;              /* evita "apertar" conteúdo com flex principal */
+      min-height:100vh;
+      padding:0;
+    }
+    #authRoot{
+      min-height:100vh;           /* ocupa a altura toda */
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;               /* respiro nas laterais em mobile */
+    }
+
+    /* Cartões ocupam toda a largura útil; limite confortável em telas grandes */
+    .card{
+      width:100%;
+      max-width:720px;            /* maior que 520px para aproveitar melhor a tela */
+    }
+
+    /* Linha input+botão empilha em telas estreitas */
+    @media (max-width:640px){
+      .row{grid-template-columns:1fr}
+      .row > *{width:100%}
+      button{width:100%}
+    }
+
+    /* Link de rodapé (.cta) não deve flutuar sobre conteúdo em telas pequenas */
+    @media (max-width:640px){
+      .cta{position:static; display:inline-block; padding:0; margin-top:10px}
+    }
+
+    /* Checkbox "Manter conectado" no tamanho normal (desfaz min-height global) */
+    input[type="checkbox"]{
+      min-height:auto !important;
+      width:18px; height:18px;    /* tamanho padrão confortável */
+      vertical-align:middle;
+    }
+    .row-end .tiny{
+      display:flex; align-items:center; gap:8px;
+      font-size:13px;
+    }
+  </style>
+
+  <script type="module" crossorigin src="/assets/index-BJN6Pp8E.js"></script>
+</head>
+<body>
+  <div id="authRoot">
+    
+  <!-- Cadastro -->
+  <div class="card" id="viewCadastro">
+    <h1>Cadastro</h1>
+
+    <label for="name">Nome completo *</label>
+    <input
+      id="name"
+      type="text"
+      placeholder="Ex.: Ana Maria Souza"
+      autocomplete="name"
+      required
+      aria-required="true"/>
+
+    <label for="email">E-mail *</label>
+    <input
+      id="email"
+      type="email"
+      placeholder="seu@email.com"
+      autocomplete="email"
+      required
+      aria-required="true"/>
+
+    <label for="pwd">Senha *</label>
+    <input
+      id="pwd"
+      type="password"
+      placeholder="Mínimo 6 caracteres"
+      autocomplete="new-password"
+      required
+      minlength="6"
+      aria-required="true"/>
+
+    <label for="pwdConfirm">Confirmar senha *</label>
+    <input
+      id="pwdConfirm"
+      type="password"
+      placeholder="Digite a senha novamente"
+      autocomplete="new-password"
+      required
+      minlength="6"
+      aria-required="true"/>
+
+    <button id="btnRegister" type="button" style="margin-top:20px; width:100%;">✅ Criar conta</button>
+    <div class="msg" id="msgCad"></div>
+
+    <a class="cta" href="#" onclick="switchView('login')">← Já tenho conta? Fazer login</a>
+  </div>
+
+  <!-- Login -->
+  <div class="card" id="viewLogin">
+    <h1>Login</h1>
+
+    <label for="loginEmail">E-mail *</label>
+    <input
+      id="loginEmail"
+      type="email"
+      placeholder="seu@email.com"
+      autocomplete="email"
+      required
+      aria-required="true" />
+
+    <label for="loginPassword">Senha *</label>
+    <div class="row">
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Digite sua senha"
+        autocomplete="current-password"
+        required
+        aria-required="true" />
+      <button id="btnTogglePwd" type="button" class="iconbtn" aria-label="Mostrar ou ocultar senha">👁️ Mostrar</button>
+    </div>
+
+    <div class="row-end">
+      <label class="tiny">
+        <input id="rememberMe" type="checkbox" />
+        Manter-me conectado
+      </label>
+    </div>
+
+    <button id="btnLogin" style="margin-top:16px; width:100%;">🚀 Entrar</button>
+    <div class="msg" id="msgLogin"></div>
+
+    <a class="cta" href="#" onclick="switchView('cadastro')">← Não tem conta? Criar agora</a>
+  </div>
+
+  <!-- módulo Firebase reinstalado abaixo --></div>
+
+  <div id="crmApp">
+    <div class="wrap" style="padding-top:10px">
+      <div class="topbar">
+        <div class="topbar-brand" aria-label="whaPI">
+          <span class="topbar-title">wha<span class="dot">P</span>I</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center">
+          <span class="pill" id="authUserName">Conectado</span>
+          <button id="btnLogout" class="logout-btn" type="button" title="Sair da conta">Sair</button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+    <div class="topbar">
+
+      <div class="topbar-brand" aria-label="whaPI"><span class="topbar-title">wha<span class="dot">P</span>I</span>
+      </div>
+
+      
+      <div class="pill" id="statusCliente">Nenhum cliente selecionado</div>
+    </div>
+
+    <!-- Seção: CLIENTES -->
+    <section id="sec-clientes" class="card">
+      <h1>Cadastro de Clientes</h1>
+      <div class="row">
+        <div>
+          <label for="nome">Nome</label>
+          <input id="nome" placeholder="Ex.: Maria Souza" />
+        </div>
+        <div>
+          <label for="zap">WhatsApp (só números)</label>
+          <input id="zap" placeholder="Ex.: 71986890000" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="stack">
+        <button class="btn" id="addCli">Salvar cliente</button>
+        <button class="btn alt" id="limparCli">Limpar lista</button>
+        <button class="btn ghost" id="limparTudo">Limpar tudo (Clientes + Compras)</button>
+        
+      </div>
+      <div class="list" id="lista"><small class="muted">Nenhum cliente por enquanto.</small></div>
+      <p class="muted">Ao salvar, surgirá um botão com o <b>nome do cliente</b> abaixo. Toque no nome para ir ao cadastro de compra.</p>
+    </section>
+
+    <!-- Seção: COMPRAS -->
+    <section id="sec-compras" class="card hidden" aria-hidden="true">
+      <h2>Cadastro de Compra (Lembrete)</h2>
+
+      <div class="stack">
+        <button class="btn alt" id="voltarClientes">← Voltar para clientes</button>
+        <span class="pill" id="clienteAtivo">Cliente: —</span>
+      </div>
+
+      <label for="descricao">O que foi comprado (texto)</label>
+      <textarea id="descricao" placeholder="Ex.: Curso X, Assinatura Y, Renovação Z..."></textarea>
+
+      <div class="row-3">
+        <div>
+          <label>Forma de pagamento</label>
+          <div class="stack" id="formas" style="margin-top:6px">
+            <label><input type="radio" name="fp" value="cartao" /> Cartão de crédito</label>
+            <label><input type="radio" name="fp" value="boleto" /> Boleto</label>
+            <label><input type="radio" name="fp" value="dinheiro_parcelado" /> Dinheiro parcelado</label>
+          </div>
+        </div>
+        <div id="parcelasBox" class="row hidden" aria-hidden="true">
+          <label for="parcelas">Quantidade de parcelas</label>
+          <input id="parcelas" type="number" min="1" step="1" placeholder="Ex.: 6" />
+        </div>
+        <div>
+          <label for="valor">Valor (R$)</label>
+          <input id="valor" type="number" min="0" step="0.01" placeholder="Ex.: 149.90" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="venc">Data de vencimento</label>
+          <input id="venc" type="date" />
+        </div>
+        <div>
+          <label for="primeiro">Data do primeiro pagamento</label>
+          <input id="primeiro" type="date" />
+        </div>
+      </div>
+
+      <div class="stack">
+        <button class="btn" id="salvarCompra">Salvar</button>
+  <button class="btn ghost" id="btnHistorico" title="Histórico do cliente">Histórico</button>
+
+      </div>
+
+      <p class="muted">Os cadastros de compra ficam salvos por <b>cliente</b> no <i>localStorage</i> deste dispositivo.</p>
+
+      <div class="kv hidden" aria-live="polite">
+        <div><b>Descrição</b></div> <div id="r_desc">—</div>
+        <div><b>Forma de pag.</b></div> <div id="r_fp">—</div>
+        <div><b>Parcelas</b></div> <div id="r_parc">—</div>
+        <div><b>Vencimento</b></div> <div id="r_venc">—</div>
+        <div><b>1º Pagamento</b></div> <div id="r_primeiro">—</div>
+        <div><b>Valor</b></div> <div id="r_valor">—</div>
+        <div><b>Status</b></div> <div id="r_status">—</div>
+      </div>
+
+      <!-- WhatsApp -->
+      <div class="stack" style="margin-top:14px">
+        <div style="flex:1 1 220px">
+          <label for="numero">Número para WhatsApp</label>
+          <input id="numero" inputmode="numeric" placeholder="Ex.: 71986893524" />
+        </div>
+        
+        <div>
+          <button class="btn" id="btnEnviar">Enviar lembrete no WhatsApp</button>
+        </div>
+<div id="panelSelCompra" class="stack hidden" aria-hidden="true" style="margin-top:8px">
+  <div style="flex:1 1 240px">
+    <label for="compraSelect">Selecionar compra para enviar</label>
+    <select id="compraSelect" aria-label="Selecionar compra para WhatsApp"></select>
+  </div>
+  <div>
+    <button class="btn alt" id="btnSelCompraWpp" type="button" title="Escolher compra">Selecionar compra</button>
+  </div>
+</div>
+      </div>
+      <div style="margin-top:10px">
+        <label for="mensagem">Mensagem de cobrança (pode editar antes de enviar)</label>
+        <textarea id="mensagem" placeholder="Olá! Este é um lembrete referente ao vencimento da sua compra. Por gentileza, pedimos que realize o pagamento até a data acordada. Caso já tenha efetuado, favor desconsiderar esta mensagem."></textarea>
+      </div>
+      <p class="muted">O WhatsApp será aberto com a mensagem já preenchida com os dados acima.</p>
+
+      <h2 class="hidden" aria-hidden="true" style="margin-top:18px">Histórico de compras deste cliente</h2>
+      <div id="historico" class="hidden" aria-hidden="true"></div>
+    </section>
+
+    <!-- Seção: HISTÓRICO (nova seção) -->
+    <section id="sec-historico" class="card hidden" aria-hidden="true">
+<div class="wrap">
+  <section id="page-historico">
+    <h1>Histórico de Compras</h1>
+    <div class="stack">
+      <button class="btn" id="btnSelCompra" type="button">Selecionar compra</button>
+      <a class="btn alt" id="btnVoltarCompras" href="crm_unico_multi_por_cliente_v1_4_0.html#compras" role="button">Voltar para Compras</a>
+      <button class="btn alt" id="btnExportCSV" type="button">Exportar CSV</button>
+      <button class="btn alt" id="limparCompra" type="button" title="Limpar formulário de compra">Limpar formulário</button>
+    </div>
+    <div id="exportPanel" class="stack hidden" aria-hidden="true" style="margin-top:10px">
+      <select id="exportCompra" aria-label="Selecionar compra para exportar"></select>
+      <button class="btn" id="doExportCSV" type="button">Exportar selecionada</button>
+<button class="btn small ghost" id="closeExport" type="button" title="Voltar">Voltar</button>
+    </div>
+    <div id="listaCompras" class="list hidden" aria-hidden="true">
+        </div>
+      <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card">
+          <h2 id="modalTitle" class="modal-title">Excluir compra?</h2>
+          <p class="modal-text" id="modalDesc">Tem certeza que deseja excluir esta compra?</p>
+          <div class="stack">
+            <button class="btn small ghost" id="modalCancel" type="button">Cancelar</button>
+            <button class="btn small" id="modalConfirm" type="button">Excluir</button>
+          </div>
+        </div>
+      </div>
+      </section>
+</div>
+
+  <section id="page-editor" class="hidden" aria-hidden="true">
+    
+    <div class="pill" id="pillCli">Cliente: —</div>
+    <h1>Editar Compra</h1>
+    <div class="card">
+      <form id="formCompra" novalidate>
+        <div class="row">
+          <div>
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" placeholder="Ex.: Mensalidade Plano Ouro"></textarea>
+          </div>
+          <div>
+            <label for="fp">Forma de pagamento</label>
+            <select id="fp">
+              <option value="">Selecione</option>
+              <option value="cartao">Cartão de crédito</option>
+              <option value="boleto">Boleto</option>
+              <option value="dinheiro_parcelado">Dinheiro parcelado</option>
+            </select>
+          </div>
+          <div>
+            <label for="parcelas">Parcelas</label>
+            <input type="number" id="parcelas" min="1" step="1" placeholder="Ex.: 3" />
+          </div>
+          <div>
+            <label for="valor">Valor (R$)</label>
+            <input type="number" id="valor" min="0" step="0.01" placeholder="Ex.: 199,90" />
+          </div>
+          <div>
+            <label for="venc">Vencimento</label>
+            <input type="date" id="venc" />
+          </div>
+          <div>
+            <label for="primeiro">1º Pagamento</label>
+            <input type="date" id="primeiro" />
+          </div>
+          <div>
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="aberto">Em aberto</option>
+              <option value="pago">Pago</option>
+              <option value="atrasado">Atrasado</option>
+            </select>
+          </div>
+          <input type="hidden" id="id" />
+        </div>
+        <div class="stack">
+          <button class="btn" type="submit">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  
+  </section>
+  
+</section>
+</div>
+
+  <section id="page-editor" class="hidden" aria-hidden="true">
+    
+    <div class="pill" id="pillCli">Cliente: —</div>
+    <h1>Editar Compra</h1>
+    <div class="card">
+      <form id="formCompra" novalidate>
+        <div class="row">
+          <div>
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" placeholder="Ex.: Mensalidade Plano Ouro"></textarea>
+          </div>
+          <div>
+            <label for="fp">Forma de pagamento</label>
+            <select id="fp">
+              <option value="">Selecione</option>
+              <option value="cartao">Cartão de crédito</option>
+              <option value="boleto">Boleto</option>
+              <option value="dinheiro_parcelado">Dinheiro parcelado</option>
+            </select>
+          </div>
+          <div>
+            <label for="parcelas">Parcelas</label>
+            <input type="number" id="parcelas" min="1" step="1" placeholder="Ex.: 3" />
+          </div>
+          <div>
+            <label for="valor">Valor (R$)</label>
+            <input type="number" id="valor" min="0" step="0.01" placeholder="Ex.: 199,90" />
+          </div>
+          <div>
+            <label for="venc">Vencimento</label>
+            <input type="date" id="venc" />
+          </div>
+          <div>
+            <label for="primeiro">1º Pagamento</label>
+            <input type="date" id="primeiro" />
+          </div>
+          <div>
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="aberto">Em aberto</option>
+              <option value="pago">Pago</option>
+              <option value="atrasado">Atrasado</option>
+            </select>
+          </div>
+          <input type="hidden" id="id" />
+        </div>
+        <div class="stack">
+          <button class="btn" type="submit">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  
+  </section>
+  
+</section>
+
+  </div>
+
+  <script>
+  (function(){
+    // CHAVES DE STORAGE (mantidas)
+    const KEY_CLI = "crm_clientes_lista_v2";              // [ {id,nome,numero} ]
+    const KEY_SEL = "crm_cliente_selecionado";            // {id,nome,numero}
+    const KEY_COM_MAP = "whapi_crm_compras_por_cliente";  // { [idCliente]: [ {id,descricao,fp,parcelas,venc,primeiro,valor_centavos,status,savedAt} ] }
+
+    // HELPERS
+    const $ = (s)=>document.querySelector(s);
+    const $$ = (s)=>Array.from(document.querySelectorAll(s));
+    const secClientes = $("#sec-clientes");
+    const secCompras  = $("#sec-compras");
+    const statusCliente = $("#statusCliente");
+    const clienteAtivo = $("#clienteAtivo");
+
+    const uid = ()=> crypto.randomUUID ? crypto.randomUUID() : ("c"+Math.random().toString(36).slice(2)+Date.now().toString(36));
+
+    // Datas estáveis (America/Bahia)
+    function hojeBahiaISO(){
+      const now = new Date();
+      const parts = new Date(now.toLocaleString('en-US', { timeZone: 'America/Bahia' }));
+      const y = parts.getFullYear();
+      const m = String(parts.getMonth()+1).padStart(2,'0');
+      const d = String(parts.getDate()).padStart(2,'0');
+      return `${y}-${m}-${d}`;
+    }
+    function diffDias(aISO, bISO){
+      const a = new Date(`${aISO}T00:00:00-03:00`);
+      const b = new Date(`${bISO}T00:00:00-03:00`);
+      return Math.round((a-b)/(1000*60*60*24));
+    }
+    function statusDaCompra(vencISO, statusAtual){
+      if(statusAtual === 'pago') return 'pago';
+      return diffDias(vencISO, hojeBahiaISO()) < 0 ? 'atrasado' : 'aberto';
+    }
+
+    function realToCentavos(vStr){
+      const n = Number(String(vStr||'').replace(',','.'));
+      return Number.isFinite(n) ? Math.round(n*100) : 0;
+    }
+    function centavosToReal(cents){
+      const n = Number(cents||0)/100;
+      return n.toFixed(2).replace('.',',');
+    }
+    function formatDate(iso){
+      if(!iso || !/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return "—";
+      const [y,m,d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+    function fpLabel(v){
+      return v==="cartao" ? "Cartão de crédito"
+           : v==="boleto" ? "Boleto"
+           : v==="dinheiro_parcelado" ? "Dinheiro parcelado"
+           : "—";
+    }
+    function needsParcelas(fp){ return fp==="cartao" || fp==="dinheiro_parcelado"; }
+        function renderCompraForm(d){
+      $("#r_desc").textContent = d.descricao || "—";
+      $("#r_fp").textContent = fpLabel(d.fp || "");
+      $("#r_parc").textContent = needsParcelas(d.fp||"") ? (d.parcelas || "—") : "—";
+      $("#r_venc").textContent = formatDate(d.venc);
+      $("#r_primeiro").textContent = formatDate(d.primeiro);
+      $("#r_valor").textContent = (d.valor_centavos!=null) ? ("R$ "+centavosToReal(d.valor_centavos)) : "—";
+      $("#r_status").textContent = d.status || "—";
+    }
+
+    
+    function setNumeroFromSel(){
+      try{
+        const s = getSel();
+        const num = (s && s.numero) ? String(s.numero) : "";
+        const input = document.getElementById("numero");
+        if(input) input.value = num;
+      }catch(e){}
+    }
+    
+    
+    // === Acessibilidade: foco e landmarks ===
+    function focusFirstIn(rootSel){
+      try{
+        const root = (typeof rootSel==="string") ? document.querySelector(rootSel) : rootSel;
+        if(!root) return;
+        // ordem de campos mais prováveis
+        const candidate = root.querySelector('input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])');
+        if(candidate){ candidate.focus({preventScroll:false}); }
+      }catch(e){}
+    }
+    function setupSectionRegions(){
+      try{
+        ['sec-clientes','sec-compras','sec-historico'].forEach(secId=>{
+          const sec = document.getElementById(secId);
+          if(!sec) return;
+          if(!sec.hasAttribute('role')) sec.setAttribute('role','region');
+          // garanta que o h2 tenha id e vincule via aria-labelledby
+          let h2 = sec.querySelector('h2');
+          if(!h2){
+            // fallback: cria um h2 invisível com título genérico
+            h2 = document.createElement('h2');
+            h2.textContent = (secId==='sec-clientes' ? 'Clientes' : 'Compras');
+            h2.className = 'sr-only';
+            sec.prepend(h2);
+          }
+          if(!h2.id){
+            h2.id = secId + '-title';
+          }
+          if(!sec.hasAttribute('aria-labelledby')){
+            sec.setAttribute('aria-labelledby', h2.id);
+          }
+        });
+      }catch(e){}
+    }
+
+    function showCompras(){
+      secClientes.classList.add("hidden");
+      secClientes.setAttribute("aria-hidden","true");
+      secCompras.classList.remove("hidden");
+      secCompras.setAttribute("aria-hidden","false");
+      atualizarStatus();
+      hydrateCompras();
+      setNumeroFromSel();
+      renderUltimaCompra();
+      renderHistorico();
+      if(location.hash === "#historico"){ try{ renderHistoricoSection(); }catch(e){} }
+      // foco no primeiro campo útil da seção de compras
+      focusFirstIn("#sec-compras");
+      }
+    function showClientes(){
+      secCompras.classList.add("hidden");
+      secCompras.setAttribute("aria-hidden","true");
+      secClientes.classList.remove("hidden");
+      secClientes.setAttribute("aria-hidden","false");
+      atualizarStatus();
+      renderClientes();
+      // foco no primeiro campo útil da seção de clientes
+      focusFirstIn("#sec-clientes");
+      }
+    function atualizarStatus(){
+      const sel = getSel();
+      if(sel && sel.nome){
+        statusCliente.textContent = "Cliente selecionado: " + sel.nome;
+        clienteAtivo.textContent = "Cliente: " + sel.nome;
+      } else {
+        statusCliente.textContent = "Nenhum cliente selecionado";
+        clienteAtivo.textContent = "Cliente: —";
+      }
+    }
+
+    // STORAGE CLIENTES
+    function loadClientes(){ try{ return JSON.parse(localStorage.getItem(KEY_CLI)||"[]"); }catch{ return []; } }
+    function saveClientes(arr){ localStorage.setItem(KEY_CLI, JSON.stringify(arr||[])); }
+    function setSel(cli){ localStorage.setItem(KEY_SEL, JSON.stringify(cli||{})); atualizarStatus(); }
+    function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); } catch{ return {}; } }
+
+    // STORAGE COMPRAS POR CLIENTE
+    function loadMapa(){ try{ return JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); } catch{ return {}; } }
+    function saveMapa(map){ localStorage.setItem(KEY_COM_MAP, JSON.stringify(map||{})); }
+    function addCompraParaCliente(idCliente, compra){
+      const map = loadMapa();
+      if(!map[idCliente]) map[idCliente] = [];
+      map[idCliente].push(compra);
+      saveMapa(map);
+    }
+    function getComprasDoCliente(idCliente){
+      const map = loadMapa();
+      return map[idCliente] || [];
+    }
+    function updateCompra(clienteId, compraId, patch){
+      const map = loadMapa();
+      const arr = (map[clienteId]||[]);
+      const i = arr.findIndex(x => x.id === compraId);
+      if(i>=0){
+        arr[i] = { ...arr[i], ...patch };
+        map[clienteId] = arr;
+        saveMapa(map);
+      }
+    }
+    function deleteCompra(clienteId, compraId){
+      const map = loadMapa();
+      map[clienteId] = (map[clienteId]||[]).filter(x => x.id !== compraId);
+      saveMapa(map);
+    }
+
+    // RENDER CLIENTES
+    function renderClientes(){
+      const list = $("#lista");
+      const arr = loadClientes();
+      if(!arr.length){ list.innerHTML = '<small class="muted">Nenhum cliente por enquanto.</small>'; return; }
+      list.innerHTML = arr.map((c,idx)=>{
+        const nome = (c.nome||'').trim() || '(Sem nome)';
+        const numero = (c.numero||'').trim();
+        return '<button class="cli-btn" data-idx="'+idx+'" title="Cliente: '+nome+' — WhatsApp: '+(numero||"—")+'">'+nome+'</button>';
+      }).join("");
+      list.querySelectorAll(".cli-btn").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const idx = Number(btn.getAttribute("data-idx"));
+          const arrAtual = loadClientes();
+          const cliente = arrAtual[idx];
+          if(!cliente){ alert("Cliente não encontrado."); return; }
+          setSel(cliente);
+          showCompras();
+          setNumeroFromSel();
+        });
+      });
+    }
+
+    // AÇÕES CLIENTES
+    $("#addCli").addEventListener("click", ()=>{
+      const nome = $("#nome").value.trim();
+      const numero = $("#zap").value.replace(/\\D/g,"");
+      if(!nome){ alert("Informe o nome."); return; }
+      if(!numero){ alert("Informe o WhatsApp (somente números)."); return; }
+
+      const arr = loadClientes();
+      if(arr.some(c => (c.numero||"") === numero)){
+        alert("Já existe um cliente com esse WhatsApp.");
+        return;
+      }
+
+      const id = uid();
+      arr.push({ id, nome, numero });
+      saveClientes(arr);
+      $("#nome").value=""; $("#zap").value="";
+      renderClientes();
+    });
+    $("#limparCli").addEventListener("click", ()=>{
+      if(confirm("Apagar todos os clientes? Isso não remove o histórico de compras.")){
+        localStorage.removeItem(KEY_CLI);
+        renderClientes();
+      }
+    });
+    
+
+    
+    $("#limparTudo").addEventListener("click", ()=>{
+      if(confirm("APAGAR TUDO?\n\nIsto vai remover:\n- Todos os clientes\n- Todas as compras (de todos os clientes)\n- A seleção de cliente atual\n\nEsta ação não pode ser desfeita.")){
+        try{
+          localStorage.removeItem(KEY_CLI);
+          localStorage.removeItem(KEY_COM_MAP);
+          try{ localStorage.removeItem(KEY_SEL); }catch(e){}
+          renderClientes();
+          const cont = document.getElementById("historico");
+          if(cont) cont.innerHTML = '<div class="empty">Sem compras cadastradas para este cliente.</div>';
+          showClientes();
+        }catch(e){
+          alert("Não foi possível limpar tudo: " + e);
+        }
+      }
+    });
+// ---- COMPRAS (por cliente) ----
+    // Preenche o resumo com a ÚLTIMA compra salva do cliente selecionado
+    function renderUltimaCompra(){
+      try{
+        const sel = getSel();
+        if(!sel || !sel.id){ renderCompraForm({}); return; }
+        const lista = getComprasDoCliente(sel.id) || [];
+        if(lista.length){
+          const d = lista[lista.length-1];
+          d.status = statusDaCompra(d.venc, d.status || 'aberto');
+          renderCompraForm(d);
+        } else {
+          renderCompraForm({});
+        }
+      }catch(e){ renderCompraForm({}); }
+    }
+
+    function hydrateCompras(){
+      // Limpa o formulário (não reaproveitar dados entre clientes)
+      $("#descricao").value = "";
+      $$('input[name="fp"]').forEach(x=> x.checked=false);
+      $("#parcelas").value = "";
+      $("#valor").value = "";
+      $("#venc").value = "";
+      $("#primeiro").value = "";
+      const __sel = getSel();
+      $("#numero").value = (__sel && __sel.numero) ? __sel.numero : "";
+      $("#mensagem").value = "";
+// limpar select de compras
+      $("#compraSelect").innerHTML = "";
+    }
+
+    function renderHistorico(){
+      const __c = document.getElementById("historico");
+      if(!__c) return;
+      const cont = $("#historico");
+      const sel = getSel();
+      const select = $("#compraSelect");
+      if(!sel || !sel.id){
+        cont.innerHTML = '<div class="empty">Nenhum cliente selecionado. Selecione um cliente para ver o histórico.</div>';
+        select.innerHTML = "";
+        return;
+      }
+      // Atualiza status on-the-fly
+      const lista = getComprasDoCliente(sel.id).map(c => {
+        const novoStatus = statusDaCompra(c.venc, c.status||'aberto');
+        if(novoStatus !== (c.status||'aberto')){
+          c.status = novoStatus;
+          updateCompra(sel.id, c.id, { status: novoStatus });
+        }
+        return c;
+      });
+
+      // Popular select (compra para enviar)
+      if(lista.length){
+        select.innerHTML = "";
+      }
+
+      if(!lista.length){
+        cont.innerHTML = '<div class="empty">Sem compras cadastradas para este cliente.</div>';
+        return;
+      }
+      // Habilita/desabilita envio pelo Whats conforme disponibilidade
+      (function(){
+        const btn = $("#btnEnviar");
+        if(btn){ btn.disabled = !lista.length; }
+      })();
+
+      const rows = lista.map((d,i)=>{
+        const valorFmt = (d.valor_centavos!=null) ? ('R$ '+centavosToReal(d.valor_centavos)) : '—';
+        const statusFmt = d.status || statusDaCompra(d.venc, d.status||'aberto');
+        return '<tr>'+
+          '<td>'+ (i+1) +'</td>'+
+          '<td>'+ (d.descricao||"—") +'</td>'+
+          '<td>'+ fpLabel(d.fp||"") +'</td>'+
+          '<td>'+ (needsParcelas(d.fp||"") ? (d.parcelas||"—") : "—") +'</td>'+
+          '<td>'+ formatDate(d.venc) +'</td>'+
+          '<td>'+ formatDate(d.primeiro) +'</td>'+
+          '<td>'+ valorFmt +'</td>'+
+          '<td>'+ statusFmt +'</td>'+
+          '<td>'+ (d.savedAt ? new Date(d.savedAt).toLocaleString() : "—") +'</td>'+
+          '<td class="actions">'+
+            (d.id ? '<button class="btn small alt" data-act="pago" data-id="'+d.id+'">Marcar pago</button>' : '')+
+            (d.id ? '<button class="btn small ghost" data-act="del" data-id="'+d.id+'">Excluir</button>' : '')+
+          '</td>'+
+        '</tr>';
+      }).join("");
+      cont.innerHTML = '<table class="table">'+
+        '<thead><tr><th>#</th><th>Descrição</th><th>Forma</th><th>Parcelas</th><th>Vencimento</th><th>1º Pagamento</th><th>Valor</th><th>Status</th><th>Registrado em</th><th>Ações</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody></table>';
+
+      // ações por linha
+      cont.querySelectorAll('button[data-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const act = btn.getAttribute('data-act');
+          if(act === 'pago'){
+            updateCompra(sel.id, id, { status: 'pago' });
+          } else if(act === 'del'){
+            if(confirm('Excluir esta compra?')) deleteCompra(sel.id, id);
+          }
+          renderHistorico();
+      if(location.hash === "#historico"){ try{ renderHistoricoSection(); }catch(e){} }
+        });
+      });
+    }
+
+    
+
+    $("#salvarCompra").addEventListener("click", ()=>{
+      const sel = getSel();
+      if(!sel || !sel.id){ alert("Selecione um cliente antes de salvar a compra."); return; }
+      
+      const descricao = $("#descricao").value.trim();
+      const fp = ($$('input[name="fp"]').find(x=>x.checked)||{}).value || "";
+      const parcelas = $("#parcelas").value;
+      const valor_centavos = realToCentavos($("#valor").value);
+      const venc = $("#venc").value;
+      const primeiro = $("#primeiro").value;
+
+      if(!descricao){ alert("Informe o que foi comprado (descrição)."); return; }
+      if(!fp){ alert("Selecione a forma de pagamento."); return; }
+      if(needsParcelas(fp) && (!parcelas || Number(parcelas) < 1)){ alert("Informe a quantidade de parcelas (>=1)."); return; }
+      if(!venc){ alert("Defina a data de vencimento."); return; }
+      if(!primeiro){ alert("Defina a data do primeiro pagamento."); return; }
+      if(!valor_centavos){ alert("Informe um valor válido."); return; }
+
+      const registro = {
+        id: uid(),
+        descricao, fp,
+        parcelas: needsParcelas(fp) ? String(parcelas) : "",
+        venc, primeiro,
+        valor_centavos,
+        status: statusDaCompra(venc, 'aberto'),
+        savedAt: new Date().toISOString()
+      };
+
+      if(sel && sel.id){
+        addCompraParaCliente(sel.id, registro);
+        alert("Compra salva para o cliente: " + (sel.nome||""));
+      }
+renderCompraForm(registro); // mostra os dados salvos no resumo
+      renderHistorico();
+      if(location.hash === "#historico"){ try{ renderHistoricoSection(); }catch(e){} }
+      // limpa apenas os campos de entrada, não o resumo
+      $("#descricao").value = "";
+      $$('input[name="fp"]').forEach(x=> x.checked=false);
+      $("#parcelas").value = "";
+      $("#valor").value = "";
+      $("#venc").value = "";
+      $("#primeiro").value = "";
+      const __sel = getSel();
+      $("#numero").value = (__sel && __sel.numero) ? __sel.numero : "";
+      $("#mensagem").value = "";
+       // limpa o form depois de salvar
+    });
+$("#limparCompra").addEventListener("click", ()=>{
+      if(confirm("Limpar o formulário de compra? (Histórico permanece salvo)")){
+        hydrateCompras();
+      }
+    });
+
+    $("#voltarClientes").addEventListener("click", showClientes);
+
+    // WhatsApp
+    
+    // === Normalização de número WhatsApp (Brasil) ===
+    function normalizeBRWhats(num){
+      try{
+        const digits = String(num||'').replace(/\D/g,'');
+        if(!digits) return '';
+        if(digits.startsWith('55')) return digits; // já com DDI
+        if(digits.length===10 || digits.length===11) return '55' + digits; // DDI + DDD + número
+        return digits; // fallback: mantém
+      }catch(e){ return String(num||'').replace(/\D/g,''); }
+    }
+
+    function abrirWhatsAppComResumo(){
+      const sel = getSel();
+      let numero = $("#numero").value;
+      numero = normalizeBRWhats(numero);
+      if(!numero){ alert("Digite um número de WhatsApp válido."); return; }
+
+      const cabecalho = ($("#mensagem").value||"").trim() || `Olá! Este é um lembrete referente ao vencimento da sua compra.
+Por gentileza, pedimos que realize o pagamento até a data acordada.
+Caso já tenha efetuado, favor desconsiderar esta mensagem.`;
+
+      let d = null;
+      if(sel && sel.id){
+        const lista = getComprasDoCliente(sel.id);
+        const idEscolhido = $("#compraSelect").value;
+        d = lista.find(x => x.id === idEscolhido) || lista[lista.length-1];
+      }
+
+      let detalhes = "Nenhum registro encontrado.";
+      if(d){
+        d.status = statusDaCompra(d.venc, d.status);
+        detalhes = [
+          "Detalhes da compra:",
+          "- Descrição: " + (d.descricao || "(não definido)"),
+          "- Forma de pagamento: " + fpLabel(d.fp || ""),
+          (needsParcelas(d.fp||"") ? "- Parcelas: " + (d.parcelas || "(não definido)") : null),
+          "- Valor: " + (d.valor_centavos!=null ? ("R$ "+centavosToReal(d.valor_centavos)) : "(não definido)"),
+          "- Vencimento: " + ((d.venc && formatDate(d.venc)) || "(não definido)"),
+          "- Status: " + (d.status || "aberto")
+        ].filter(Boolean).join("\\n");
+      }
+
+      const texto = encodeURIComponent(cabecalho + "\\n\\n" + detalhes);
+      const isMob = /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
+      const url = isMob
+        ? "https://wa.me/" + numero + "?text=" + texto
+        : "https://web.whatsapp.com/send?phone=" + numero + "&text=" + texto;
+      window.open(url, "_blank");
+    }
+    
+    // === UI: Parcelas (mostrar/ocultar conforme forma de pagamento) ===
+    function __updateParcelasUI(){
+      try{
+        const fpSel = ($$('input[name="fp"]').find(x=>x.checked) || {}).value || "";
+        const precisa = (fpSel==="cartao" || fpSel==="dinheiro_parcelado");
+        const box = document.getElementById("parcelasBox");
+        const parcelasInput = document.getElementById("parcelas");
+        if(!box || !parcelasInput) return;
+
+        if(precisa){
+          box.classList.remove("hidden");
+          box.setAttribute("aria-hidden","false");
+        } else {
+          box.classList.add("hidden");
+          box.setAttribute("aria-hidden","true");
+          parcelasInput.value = "";
+        }
+
+        // Atualiza o resumo dinâmico
+        $("#r_fp").textContent = fpLabel(fpSel || "");
+        $("#r_parc").textContent = precisa ? (parcelasInput.value || "—") : "—";
+      }catch(e){}
+    }
+
+    // Liga eventos nos rádios e no campo parcelas
+    $$('#formas input[name="fp"]').forEach(inp=>{
+      inp.addEventListener('change', __updateParcelasUI);
+    });
+    const __parcelasField = document.getElementById('parcelas');
+    if(__parcelasField){
+      __parcelasField.addEventListener('input', __updateParcelasUI);
+    }
+
+    // Garantir estado inicial coerente ao abrir a tela
+    __updateParcelasUI();
+
+    
+    
+    // ===== Historico (seção dedicada) =====
+    function statusGeralDoCliente(lista){
+      if(!lista || !lista.length) return "sem compras";
+      // Recalcula status de cada compra usando a lógica atual
+      const sts = lista.map(c => statusDaCompra(c.venc, c.status||'aberto'));
+      if(sts.includes('atrasado')) return "em atraso";
+      if(sts.includes('aberto')) return "com compras em aberto";
+      return "sem pendências";
+    }
+    function renderHistoricoSection(){
+      const sel = getSel();
+      const cont = document.getElementById("histTable");
+      const pillCli = document.getElementById("histCliente");
+      const pillSts = document.getElementById("histStatus");
+      if(pillCli) pillCli.textContent = "Cliente: " + (sel && sel.nome ? sel.nome : "—");
+
+      if(!sel || !sel.id){
+        if(pillSts) pillSts.textContent = "Status do cliente: —";
+        if(cont) cont.innerHTML = '<div class="empty">Nenhum cliente selecionado. Selecione um cliente para ver o histórico.</div>';
+        return;
+      }
+
+      // Atualiza status das compras e monta tabela
+      const lista = getComprasDoCliente(sel.id).map(c => {
+        c.status = statusDaCompra(c.venc, c.status||'aberto');
+        return c;
+      });
+      if(pillSts) pillSts.textContent = "Status do cliente: " + statusGeralDoCliente(lista);
+
+      if(!cont) return;
+      if(!lista.length){
+        cont.innerHTML = '<div class="empty">Sem compras cadastradas para este cliente.</div>';
+        return;
+      }
+      const rows = lista.map((d,i)=>{
+        const valorFmt = (d.valor_centavos!=null) ? ('R$ '+centavosToReal(d.valor_centavos)) : '—';
+        const parcFmt = (needsParcelas(d.fp||"") ? (d.parcelas||"—") : "—");
+        return '<tr>'+
+          '<td>'+ (i+1) +'</td>'+
+          '<td>'+ (d.descricao||"—") +'</td>'+
+          '<td>'+ fpLabel(d.fp||"") +'</td>'+
+          '<td>'+ parcFmt +'</td>'+
+          '<td>'+ formatDate(d.venc) +'</td>'+
+          '<td>'+ formatDate(d.primeiro) +'</td>'+
+          '<td>'+ valorFmt +'</td>'+
+          '<td>'+ (d.status||"—") +'</td>'+
+          '<td>'+ (d.savedAt ? new Date(d.savedAt).toLocaleString() : "—") +'</td>'+
+        '</tr>';
+      }).join("");
+
+      cont.innerHTML = '<div style="overflow-x:auto"><table class="table">'+
+        '<thead><tr><th>#</th><th>Descrição</th><th>Forma</th><th>Parcelas</th><th>Vencimento</th><th>1º Pagamento</th><th>Valor</th><th>Status</th><th>Registrado em</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody></table></div>';
+    }
+
+    function showHistorico(){
+      try{
+        secClientes.classList.add("hidden");
+        secClientes.setAttribute("aria-hidden","true");
+        secCompras.classList.add("hidden");
+        secCompras.setAttribute("aria-hidden","true");
+      }catch(e){}
+      const secHist = document.getElementById("sec-historico");
+      if(secHist){
+        secHist.classList.remove("hidden");
+        secHist.setAttribute("aria-hidden","false");
+      }
+      focusFirstIn("#sec-historico");
+      location.hash = "#historico";
+    }
+
+    document.getElementById("btnEnviar").addEventListener("click", abrirWhatsAppComResumo);
+    const __btnVoltarHist = document.getElementById("voltarComprasFromHist"); if(__btnVoltarHist){ __btnVoltarHist.addEventListener("click", showCompras); }
+    const __btnHistorico = document.getElementById("btnHistorico"); if(__btnHistorico){ __btnHistorico.addEventListener("click", showHistorico); }
+
+    // Inicialização
+    setupSectionRegions();
+    renderClientes();
+    atualizarStatus();
+    if(location.hash === "#compras"){ showCompras(); } else if(location.hash === "#historico"){ showHistorico(); }
+  })();
+  </script>
+<script>
+(function(){
+  // Chaves iguais às do CRM
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+  function deleteCompra(clienteId, compraId){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      const arr = (map[clienteId]||[]).filter(x => (x.id||"") !== compraId);
+      map[clienteId] = arr;
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+      return true;
+    }catch(e){ return false; }
+  }
+  function selectCompraForEdit(clienteId, compraId){
+    try{
+      localStorage.setItem("crm_compra_editar_id", String(compraId||""));
+      // Mantém o cliente selecionado já salvo no KEY_SEL
+      // Navega para a página de compras do CRM
+      // redirecionamento externo removido
+    }catch(e){}
+  }
+
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+
+  const btn = document.getElementById("btnSelCompra");
+  const box = document.getElementById("listaCompras");
+
+  if(btn && box){
+    btn.addEventListener("click", ()=>{
+      const sel = getSel();
+      const arr = (sel && sel.id) ? (getComprasDoCliente(sel.id) || []) : [];
+      if(!arr.length){
+        box.innerHTML = '<div style="opacity:.8">Sem compras cadastradas para o cliente selecionado.</div>';
+      }else{
+        box.innerHTML = arr.map(d=>{
+        const id = d.id||'';
+          const nome = (d && d.descricao) ? String(d.descricao) : "—";
+          const safe = nome.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+          return `\n<div>\n  <button class=\"cli-btn\" data-id=\"${id}\" title=\"${safe}\">${safe}</button>\n  <div class=\"det-card\" id=\"det-${id}\"></div>\n</div>`;
+        }).join("");
+      }
+      // exibe (ocupa 100% da linha por CSS .cli-btn)
+      if(box.classList.contains("hidden")){
+        box.classList.remove("hidden");
+        box.setAttribute("aria-hidden","false");
+      }else{
+        // Se já está visível, alterna para esconder/mostrar
+        box.classList.add("hidden");
+        box.setAttribute("aria-hidden","true");
+      }
+    });
+  }
+})();
+</script>
+
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+  function deleteCompra(clienteId, compraId){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      const arr = (map[clienteId]||[]).filter(x => (x.id||"") !== compraId);
+      map[clienteId] = arr;
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+      return true;
+    }catch(e){ return false; }
+  }
+  function selectCompraForEdit(clienteId, compraId){
+    try{
+      localStorage.setItem("crm_compra_editar_id", String(compraId||""));
+      // Mantém o cliente selecionado já salvo no KEY_SEL
+      // Navega para a página de compras do CRM
+      // redirecionamento externo removido
+    }catch(e){}
+  }
+
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+
+  const btnOpen = document.getElementById("btnExportCSV");
+  const panel = document.getElementById("exportPanel");
+  const select = document.getElementById("exportCompra");
+  const doExport = document.getElementById("doExportCSV");
+
+  function fillOptions(){
+    const sel = getSel();
+    const arr = (sel && sel.id) ? (getComprasDoCliente(sel.id)||[]) : [];
+    select.innerHTML = "";
+    if(!arr.length){
+      const opt = document.createElement('option');
+      opt.value = "";
+      opt.textContent = "Sem compras para este cliente";
+      select.appendChild(opt);
+      return [];
+    }
+    arr.forEach(c=>{
+      const nome = (c && c.descricao) ? String(c.descricao) : "—";
+      const opt = document.createElement("option");
+      opt.value = c.id || "";
+      opt.textContent = nome;
+      select.appendChild(opt);
+    });
+    return arr;
+  }
+
+  if(btnOpen && panel && select && doExport){
+    btnOpen.addEventListener("click", ()=>{
+      fillOptions();
+      panel.classList.remove("hidden");
+      panel.setAttribute("aria-hidden","false");
+      try{ select.focus(); }catch(e){}
+    });
+
+    doExport.addEventListener("click", ()=>{
+      const sel = getSel();
+      if(!sel || !sel.id){ alert("Selecione um cliente na página principal antes."); return; }
+      const arr = getComprasDoCliente(sel.id);
+      if(!arr.length){ alert("Nenhuma compra encontrada para este cliente."); return; }
+      const id = select.value;
+      const compra = arr.find(c => (c.id||"") === id) || null;
+      if(!compra){ alert("Escolha uma compra para exportar."); return; }
+
+      // Exporta apenas a DESCRIÇÃO da compra selecionada
+const header = ["Descrição"];
+const rows = [[compra.descricao || "—"]];
+
+// Monta CSV com quebra de linha Windows-friendly e aspas escapadas
+const csv = [header, ...rows]
+  .map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(","))
+  .join("\r\n");
+
+// Adiciona BOM para abrir corretamente no Excel/Sheets
+const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const nomeCli = (sel && sel.nome) ? String(sel.nome).replace(/[^a-z0-9_\-]+/gi, "_") : "cliente";
+      a.download = `compra_${nomeCli}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+})();
+</script>
+
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+  function deleteCompra(clienteId, compraId){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      const arr = (map[clienteId]||[]).filter(x => (x.id||"") !== compraId);
+      map[clienteId] = arr;
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+      return true;
+    }catch(e){ return false; }
+  }
+  function selectCompraForEdit(clienteId, compraId){
+    try{
+      localStorage.setItem("crm_compra_editar_id", String(compraId||""));
+      // Mantém o cliente selecionado já salvo no KEY_SEL
+      // Navega para a página de compras do CRM
+      // redirecionamento externo removido
+    }catch(e){}
+  }
+
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function formatDate(iso){
+    if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "—";
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function fpLabel(v){
+    return v==="cartao" ? "Cartão de crédito"
+         : v==="boleto" ? "Boleto"
+         : v==="dinheiro_parcelado" ? "Dinheiro parcelado"
+         : "—";
+  }
+  function centavosToReal(cents){
+    const n = Number(cents||0)/100;
+    return n.toFixed(2).replace('.',',');
+  }
+
+  const box = document.getElementById("listaCompras");
+  if(box){
+    box.addEventListener("click", (ev)=>{
+      
+// --- Ações dentro dos cartões (Editar / Excluir) ---
+const actionBtn = ev.target.closest('[data-act]');
+if(actionBtn){
+  const act = actionBtn.getAttribute('data-act');
+  const id = actionBtn.getAttribute('data-id') || "";
+  const sel = getSel();
+  if(!sel || !sel.id){ alert("Selecione um cliente na página principal antes."); return; }
+  if(act === 'edit'){
+  // Abrir o EDITOR INTERNO (mesmo arquivo), sem sair da página
+  localStorage.setItem("crm_compra_editar_id", String(id));
+  if (window.__crmShowEditor) { window.__crmShowEditor(id); }
+  else { /* fallback: mantém no histórico */ }
+  return;
+}
+  if(act === 'del'){
+    // Abre modal de confirmação estilizada
+    const modal = document.getElementById('confirmModal');
+    const modalDesc = document.getElementById('modalDesc');
+    const compList = getComprasDoCliente(sel.id);
+    const comp = compList.find(c => (c.id||"") === id);
+    modalDesc.textContent = comp && comp.descricao ? `Excluir a compra: "${comp.descricao}"?` : "Excluir esta compra?";
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden','false');
+    // Guardar temporariamente o id alvo
+    modal.setAttribute('data-id', id);
+    return;
+  }
+}
+const btn = ev.target.closest(".cli-btn");
+      if(!btn) return;
+      // Remove seleção dos outros e adiciona no clicado
+      box.querySelectorAll(".cli-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      const id = btn.getAttribute("data-id") || "";
+      const sel = getSel();
+      if(!sel || !sel.id){ alert("Selecione um cliente na página principal antes."); return; }
+      const arr = getComprasDoCliente(sel.id);
+      const comp = arr.find(c=> (c.id||"") === id);
+      const det = document.getElementById("det-" + id);
+      if(!det) return;
+
+      if(!comp){
+        det.innerHTML = '<div class="card fade-enter">Não foi possível carregar os detalhes desta compra.</div>';
+        requestAnimationFrame(()=>det.querySelector('.fade-enter')?.classList.add('show'));
+        det.classList.add("open");
+        return;
+      }
+
+      const valorFmt = (comp.valor_centavos!=null) ? ('R$ '+centavosToReal(comp.valor_centavos)) : '—';
+      const parcFmt = (comp.fp==="cartao" || comp.fp==="dinheiro_parcelado") ? (comp.parcelas||"—") : "—";
+      const savedFmt = comp.savedAt ? new Date(comp.savedAt).toLocaleString() : "—";
+      const status = comp.status || "aberto";
+
+      det.innerHTML = `
+        <div class="card fade-enter" role="region" aria-label="Detalhes da compra">
+          <div class="stack" style="margin-top:0">
+            <span class="badge">Status: ${status}</span>
+            <span class="badge">Forma: ${fpLabel(comp.fp||"")}</span>
+            ${parcFmt !== "—" ? `<span class="badge">Parcelas: ${parcFmt}</span>` : ``}
+            <span class="badge">Valor: ${valorFmt}</span>
+          </div>
+          
+<div class="kv">
+  <div><b>Descrição</b></div><div data-f="descricao">${(comp.descricao||"—")}</div>
+  <div><b>Forma</b></div><div data-f="forma">${fpLabel(comp.fp||"")}</div>
+  <div><b>Parcelas</b></div><div data-f="parcelas">${parcFmt}</div>
+  <div><b>Valor</b></div><div data-f="valor">${valorFmt}</div>
+  <div><b>Status</b></div><div data-f="status">${status}</div>
+  <div><b>Vencimento</b></div><div data-f="venc">${formatDate(comp.venc)}</div>
+  <div><b>1º Pagamento</b></div><div data-f="primeiro">${formatDate(comp.primeiro)}</div>
+  <div><b>Registrado em</b></div><div data-f="savedAt">${savedFmt}</div>
+  
+</div>
+          </div>
+          <div class="stack actions">
+            <button class="btn small" data-act="edit" data-id="${id}">Editar compra</button>
+            <button class="btn small ghost" data-act="del" data-id="${id}">Excluir</button>
+          </div>
+        </div>
+      `;
+      
+      // toggle open/close
+      if(det.classList.contains("open")){
+        det.classList.remove("open");
+      }else{
+        det.classList.add("open");
+        requestAnimationFrame(()=>det.querySelector('.fade-enter')?.classList.add('show'));
+      }
+    });
+  }
+})();
+</script>
+
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+
+  const modal = document.getElementById('confirmModal');
+  const btnCancel = document.getElementById('modalCancel');
+  const btnConfirm = document.getElementById('modalConfirm');
+
+  function closeModal(){
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden','true');
+    modal.removeAttribute('data-id');
+  }
+
+  if(btnCancel){
+    btnCancel.addEventListener('click', closeModal);
+  }
+  if(modal){
+    const backdrop = modal.querySelector('.modal-backdrop');
+    if(backdrop){
+      backdrop.addEventListener('click', closeModal);
+    }
+  }
+  if(btnConfirm){
+    btnConfirm.addEventListener('click', ()=>{
+      const sel = getSel();
+      if(!sel || !sel.id){ closeModal(); return; }
+      const id = modal.getAttribute('data-id') || "";
+      if(!id){ closeModal(); return; }
+
+      // Remover do storage
+      const arr = getComprasDoCliente(sel.id).filter(c => (c.id||"") !== id);
+      setComprasDoCliente(sel.id, arr);
+
+      // Remover da tela: remove o wrapper do item (pai do det-card)
+      const det = document.getElementById('det-' + id);
+      if(det && det.parentElement){
+        det.parentElement.remove();
+      }
+
+      closeModal();
+    });
+  }
+})();
+</script>
+
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); map[idCliente] = Array.isArray(arr)?arr:[]; localStorage.setItem(KEY_COM_MAP, JSON.stringify(map)); }catch(e){}
+  }
+
+  function showPage(which){
+    const hist = document.getElementById('page-historico');
+    const edit = document.getElementById('page-editor');
+    if(!hist || !edit) return;
+    if(which === 'editor'){
+      hist.classList.add('hidden'); hist.setAttribute('aria-hidden','true');
+      edit.classList.remove('hidden'); edit.setAttribute('aria-hidden','false');
+      window.scrollTo({top:0, behavior:'instant'});
+    }else{
+      edit.classList.add('hidden'); edit.setAttribute('aria-hidden','true');
+      hist.classList.remove('hidden'); hist.setAttribute('aria-hidden','false');
+      window.scrollTo({top:0, behavior:'instant'});
+    }
+  }
+
+  // Prepara binds do editor
+  function bindEditor(compraId){
+    const $ = (s)=>document.querySelector(s);
+    const sel = getSel();
+    const arr = (sel && sel.id) ? getComprasDoCliente(sel.id) : [];
+    const comp = arr.find(c => (c.id||"") === compraId);
+
+    // Atualiza pill do cliente se existir
+    const pillCli = document.getElementById('pillCli');
+    if(pillCli) pillCli.textContent = "Cliente: " + (sel && sel.nome ? sel.nome : "—");
+
+    // Preenche campos
+    if(comp){
+      $('#descricao') && ($('#descricao').value = comp.descricao || "");
+      $('#fp') && ($('#fp').value = comp.fp || "");
+      $('#parcelas') && ($('#parcelas').value = comp.parcelas || "");
+      if(comp.valor_centavos != null && $('#valor')){
+        const v = (Number(comp.valor_centavos)/100).toFixed(2).replace('.',',');
+        $('#valor').value = v;
+      }
+      $('#venc') && ($('#venc').value = comp.venc || "");
+      $('#primeiro') && ($('#primeiro').value = comp.primeiro || "");
+      $('#status') && ($('#status').value = comp.status || "aberto");
+      $('#id') && ($('#id').value = comp.id || compraId || "");
+    }else{
+      $('#id') && ($('#id').value = compraId || "(novo)");
+    }
+
+    // Botões do editor
+    const form = document.getElementById('formCompra');
+    if(form && !form.__bound){
+      form.__bound = true;
+      form.addEventListener('submit', (ev)=>{
+        ev.preventDefault();
+        const sel2 = getSel();
+        if(!sel2 || !sel2.id){ alert("Nenhum cliente selecionado."); return; }
+
+        const valorTxt = ($('#valor')?.value || '').trim().replace('.', '').replace(',', '.');
+        const valorNumber = isNaN(Number(valorTxt)) ? 0 : Number(valorTxt);
+        const valorCent = Math.round(valorNumber * 100);
+
+        const novo = {
+          id: ($('#id')?.value && $('#id').value !== "(novo)") ? $('#id').value : (comp?.id || String(Date.now())),
+          descricao: ($('#descricao')?.value || '').trim(),
+          fp: $('#fp')?.value || "",
+          parcelas: $('#parcelas')?.value ? Number($('#parcelas').value) : undefined,
+          venc: $('#venc')?.value || "",
+          primeiro: $('#primeiro')?.value || "",
+          valor_centavos: valorCent,
+          status: $('#status')?.value || "aberto",
+          savedAt: new Date().toISOString()
+        };
+
+        let lista = getComprasDoCliente(sel2.id);
+        const idx = lista.findIndex(c => (c.id||"") === novo.id);
+        if(idx >= 0) lista[idx] = novo; else lista.push(novo);
+        setComprasDoCliente(sel2.id, lista);
+
+        
+// Atualiza card e botão da compra na página de histórico
+try{
+  const btnCompra = document.querySelector('.cli-btn[data-id="' + novo.id + '"]');
+  if(btnCompra){ btnCompra.textContent = novo.descricao || '—'; }
+  const det = document.getElementById('det-' + novo.id);
+  if(det){
+    const card = det.querySelector('.card');
+    if(card){
+      const badges = card.querySelectorAll('.badge');
+      const valorFmt = (novo.valor_centavos!=null) ? ('R$ ' + (novo.valor_centavos/100).toFixed(2).replace('.',',')) : '—';
+      const parcFmt = (novo.fp==='cartao' || novo.fp==='dinheiro_parcelado') ? (novo.parcelas||'—') : '—';
+      const savedFmt = new Date(novo.savedAt).toLocaleString();
+      if(badges[0]) badges[0].textContent = 'Status: ' + (novo.status||'aberto');
+      if(badges[1]) badges[1].textContent = 'Forma: ' + (novo.fp==='cartao' ? 'Cartão de crédito' : novo.fp==='boleto' ? 'Boleto' : novo.fp==='dinheiro_parcelado' ? 'Dinheiro parcelado' : '—');
+      if(parcFmt!=='—' && badges[2]) badges[2].textContent = 'Parcelas: ' + parcFmt;
+      if(badges[3]) badges[3].textContent = 'Valor: ' + valorFmt;
+      // Atualiza tabela por data-f
+      const set = (k, v)=>{ const el = card.querySelector('[data-f="'+k+'"]'); if(el) el.textContent = v; };
+      set('descricao', novo.descricao || '—');
+      set('forma', (novo.fp==='cartao' ? 'Cartão de crédito' : novo.fp==='boleto' ? 'Boleto' : novo.fp==='dinheiro_parcelado' ? 'Dinheiro parcelado' : '—'));
+      set('parcelas', parcFmt);
+      set('valor', valorFmt);
+      set('status', novo.status || 'aberto');
+      set('venc', (novo.venc ? novo.venc.split('-').reverse().join('/') : '—'));
+      set('primeiro', (novo.primeiro ? novo.primeiro.split('-').reverse().join('/') : '—'));
+      set('savedAt', savedFmt);
+      
+    }
+  }
+}catch(e){console.error(e);}
+
+        // Toast
+        const t = document.getElementById('toast'); if(t){ t.textContent='Alterações salvas'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 1500); }
+
+        // Volta para histórico
+        showPage('historico');
+      });
+
+      const btnVoltar = document.getElementById('btnVoltar');
+      if(btnVoltar){
+        btnVoltar.addEventListener('click', ()=>{
+          showPage('historico');
+        });
+      }
+    }
+    // foca no primeiro campo
+    try { document.getElementById('descricao')?.focus(); } catch(e) {}
+  }
+
+  // Hook no handler do botão de ação [data-act="edit"] já existente,
+  // substituindo a navegação externa por abrir a aba interna de edição.
+  document.addEventListener('click', function(ev){
+    const a = ev.target.closest('[data-act="edit"]');
+    if(!a) return;
+    ev.preventDefault();
+    const id = a.getAttribute('data-id') || "";
+    if(!id) return;
+    showPage('editor');
+    bindEditor(id);
+  }, true);
+
+  // Expor no window para usos futuros se necessário
+  window.__crmShowEditor = function(id){ showPage('editor'); bindEditor(String(id||"")); };
+  window.__crmShowHistorico = function(){ showPage('historico'); };
+})();
+</script>
+
+<script>
+(function(){
+  // Funcionalidade para o botão "Voltar" dentro do painel de exportação
+  const panel = document.getElementById('exportPanel');
+  const btnClose = document.getElementById('closeExport');
+  const btnOpen = document.getElementById('btnExportCSV');
+  const select = document.getElementById('exportCompra');
+
+  function closeExportPanel(){
+    if(!panel) return;
+    panel.classList.add('hidden');
+    panel.setAttribute('aria-hidden','true');
+    // Limpa seleção (opcional)
+    if(select){ try{ select.selectedIndex = -1; }catch(e){} }
+    // Retorna foco ao botão que abriu o painel
+    try{ btnOpen && btnOpen.focus(); }catch(e){}
+  }
+
+  if(btnClose && panel){
+    btnClose.addEventListener('click', closeExportPanel);
+  }
+
+  // Fecha com tecla ESC quando o painel estiver aberto
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape'){
+      if(panel && !panel.classList.contains('hidden')){
+        ev.preventDefault();
+        closeExportPanel();
+      }
+    }
+  }, true);
+})();
+</script>
+
+<script>
+/* --- Enhancements: Botão "Fechar" do editor com retorno de foco e ESC --- */
+(function(){
+  var lastEditTrigger = null;
+
+  // Captura o botão que abriu o editor para devolver o foco depois
+  document.addEventListener('click', function(ev){
+    var trg = ev.target && ev.target.closest && ev.target.closest('[data-act="edit"]');
+    if(trg){ lastEditTrigger = trg; }
+  }, true);
+
+  function isEditorVisible(){
+    var edit = document.getElementById('page-editor');
+    return edit && !edit.classList.contains('hidden');
+  }
+
+  // Fecha o editor ao pressionar ESC
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape' && isEditorVisible()){
+      ev.preventDefault();
+      try{ window.__crmShowHistorico && window.__crmShowHistorico(); }catch(e){}
+      // devolve foco ao gatilho que abriu o editor
+      if(lastEditTrigger){ try{ lastEditTrigger.focus(); }catch(e){} }
+    }
+  }, true);
+
+  // Garante que o botão "Fechar" também devolva o foco ao gatilho
+  var btnVoltar = document.getElementById('btnVoltar');
+  if(btnVoltar && !btnVoltar.__closeEnhanced){
+    btnVoltar.__closeEnhanced = true;
+    btnVoltar.addEventListener('click', function(){
+      if(lastEditTrigger){ try{ lastEditTrigger.focus(); }catch(e){} }
+    }, true);
+  }
+})();
+</script>
+
+<!-- === Patch: Back button in Histórico goes to Compras === -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var backBtn = document.getElementById('btnVoltarCompras');
+  if(backBtn){
+    backBtn.addEventListener('click', function(ev){
+      ev.preventDefault();
+      var secHist = document.getElementById('sec-historico');
+      var secComp = document.getElementById('sec-compras');
+      if(secHist){ secHist.classList.add('hidden'); secHist.setAttribute('aria-hidden','true'); }
+      if(secComp){ secComp.classList.remove('hidden'); secComp.setAttribute('aria-hidden','false'); }
+      try{ window.scrollTo({top:0, behavior:'instant'});}catch(e){}
+    });
+  }
+});
+</script>
+
+
+<!-- === Fix: 'Limpar formulário' no Histórico apaga TODAS as compras do cliente selecionado === -->
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function loadMapa(){
+    try{ return JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); }catch(e){ return {}; }
+  }
+  function saveMapa(map){
+    localStorage.setItem(KEY_COM_MAP, JSON.stringify(map||{}));
+  }
+
+  function tryRenderHistorico(){
+    try{ if(typeof renderHistorico === "function") renderHistorico(); }catch(e){}
+    try{ if(typeof renderHistoricoSection === "function") renderHistoricoSection(); }catch(e){}
+    // também limpa a lista expandida do módulo avançado, se existir
+    try{
+      var box = document.getElementById("listaCompras");
+      if(box){ box.innerHTML = '<div style="opacity:.8">Sem compras cadastradas para o cliente selecionado.</div>'; }
+    }catch(e){}
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    var btn = document.getElementById("limparCompra");
+    if(!btn) return;
+    btn.addEventListener("click", function(ev){
+      ev.preventDefault();
+      var sel = getSel();
+      if(!sel || !sel.id){
+        alert("Selecione um cliente antes de limpar o histórico.");
+        return;
+      }
+      if(!confirm("Apagar TODAS as compras do histórico deste cliente?\n\nEsta ação não pode ser desfeita.")){
+        return;
+      }
+      var map = loadMapa();
+      if(map[sel.id] && Array.isArray(map[sel.id])){
+        map[sel.id] = []; // zera todas as compras do cliente atual
+        saveMapa(map);
+      }
+      tryRenderHistorico();
+      try{ window.scrollTo({top:0, behavior:'instant'});}catch(e){}
+      alert("Histórico apagado para o cliente: " + (sel.nome || ""));
+    });
+  });
+})();
+</script>
+
+
+<!-- === Fix: Exclusão robusta de uma única compra (botão ao lado de "Editar") === -->
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+  function performDelete(clienteId, compraId){
+    // remove do storage
+    const arr = getComprasDoCliente(clienteId).filter(c => (c.id||"") !== compraId);
+    setComprasDoCliente(clienteId, arr);
+    // remove do DOM (cartão + botão)
+    try{
+      const det = document.getElementById('det-' + compraId);
+      if(det && det.parentElement){ det.parentElement.remove(); }
+    }catch(e){}
+    // refresca tabela/estados
+    try{ if(typeof renderHistorico === 'function') renderHistorico(); }catch(e){}
+    try{ if(typeof renderHistoricoSection === 'function') renderHistoricoSection(); }catch(e){}
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const box = document.getElementById('listaCompras');
+    if(!box) return;
+
+    box.addEventListener('click', function(ev){
+      const delBtn = ev.target && ev.target.closest && ev.target.closest('[data-act="del"]');
+      if(!delBtn) return;
+      ev.preventDefault();
+
+      const id = delBtn.getAttribute('data-id') || "";
+      const sel = getSel();
+      if(!sel || !sel.id){ alert("Selecione um cliente na página principal antes."); return; }
+
+      const modal = document.getElementById('confirmModal');
+      const modalDesc = document.getElementById('modalDesc');
+      const btnConfirm = document.getElementById('modalConfirm');
+
+      if(modal && modalDesc && btnConfirm){
+        // Usa o modal estilizado se existir
+        try{
+          const comp = (getComprasDoCliente(sel.id)||[]).find(c => (c.id||"") === id);
+          modalDesc.textContent = comp && comp.descricao ? `Excluir a compra: "${comp.descricao}"?` : "Excluir esta compra?";
+        }catch(e){}
+        modal.setAttribute('data-id', id);
+        modal.classList.remove('hidden');
+        modal.setAttribute('aria-hidden','false');
+
+        // Garante que o botão confirmar executa a exclusão correta (rebinda com escopo atual)
+        if(!btnConfirm.__boundDelFix){
+          btnConfirm.__boundDelFix = true;
+          btnConfirm.addEventListener('click', function(){
+            const currentSel = getSel();
+            const targetId = modal.getAttribute('data-id') || "";
+            if(currentSel && currentSel.id && targetId){
+              performDelete(currentSel.id, targetId);
+            }
+            // fechar modal
+            try{
+              modal.classList.add('hidden');
+              modal.setAttribute('aria-hidden','true');
+              modal.removeAttribute('data-id');
+            }catch(e){}
+          });
+        }
+      } else {
+        // Fallback simples
+        if(confirm("Excluir esta compra?")){
+          performDelete(sel.id, id);
+        }
+      }
+    }, true);
+  });
+})();
+</script>
+
+
+<!-- === Patch: Isolamento total por cliente (cadastro e histórico) === -->
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+
+  function resetHistoricoUI(){
+    try{
+      const box = document.getElementById("listaCompras");
+      if(box){
+        box.innerHTML = "";
+        box.classList.add("hidden");
+        box.setAttribute("aria-hidden","true");
+      }
+    }catch(e){}
+    try{
+      const panel = document.getElementById("exportPanel");
+      const select = document.getElementById("exportCompra");
+      if(panel){
+        panel.classList.add("hidden");
+        panel.setAttribute("aria-hidden","true");
+      }
+      if(select){ select.innerHTML = ""; }
+    }catch(e){}
+    try{
+      const modal = document.getElementById("confirmModal");
+      if(modal){
+        modal.classList.add("hidden");
+        modal.setAttribute("aria-hidden","true");
+        modal.removeAttribute("data-id");
+      }
+    }catch(e){}
+    try{
+      const pillCli = document.getElementById("histCliente");
+      const pillSts = document.getElementById("histStatus");
+      if(pillCli) pillCli.textContent = "Cliente: —";
+      if(pillSts) pillSts.textContent = "Status do cliente: —";
+    }catch(e){}
+    try{
+      const histTable = document.getElementById("histTable");
+      if(histTable){ histTable.innerHTML = '<div class="empty">Nenhum cliente selecionado. Selecione um cliente para ver o histórico.</div>'; }
+    }catch(e){}
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    document.addEventListener("click", function(ev){
+      const btn = ev.target && ev.target.closest && ev.target.closest('#lista .cli-btn');
+      if(btn){ setTimeout(resetHistoricoUI, 0); }
+    }, true);
+
+    const voltar = document.getElementById("voltarClientes");
+    if(voltar && !voltar.__boundReset){
+      voltar.__boundReset = true;
+      voltar.addEventListener("click", function(){
+        resetHistoricoUI();
+      }, true);
+    }
+
+    const btnHistorico = document.getElementById("btnHistorico");
+    if(btnHistorico && !btnHistorico.__boundReset){
+      btnHistorico.__boundReset = true;
+      btnHistorico.addEventListener("click", function(){
+        resetHistoricoUI();
+        try{ if(typeof renderHistoricoSection === "function") renderHistoricoSection(); }catch(e){}
+      }, true);
+    }
+  });
+})();
+</script>
+
+
+<!-- === Patch: Botão "Excluir" por cliente na lista === -->
+<style>
+  /* Botão minúsculo de excluir ao lado do cliente */
+  #lista .cli-row{display:flex; align-items:center; gap:8px}
+  #lista .cli-row .cli-btn{flex:1}
+  #lista .btn-del-cli{background:#221; color:#ffb3b3; border:1px solid #542; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer}
+  #lista .btn-del-cli:hover{filter:brightness(1.1)}
+</style>
+<script>
+(function(){
+  const KEY_CLI = "crm_clientes_lista_v2";
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function loadClientes(){ try{ return JSON.parse(localStorage.getItem(KEY_CLI)||"[]"); }catch(e){ return []; } }
+  function saveClientes(arr){ localStorage.setItem(KEY_CLI, JSON.stringify(arr||[])); }
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function setSel(cli){ localStorage.setItem(KEY_SEL, JSON.stringify(cli||{})); }
+  function loadMapa(){ try{ return JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); }catch(e){ return {}; } }
+  function saveMapa(mp){ localStorage.setItem(KEY_COM_MAP, JSON.stringify(mp||{})); }
+
+  // Anexa um botão "Excluir" em cada item da lista após o renderClientes original
+  function enhanceClientList(){
+    var list = document.getElementById("lista");
+    if(!list) return;
+    // Transforma cada botão em uma "linha" com o botão de excluir
+    Array.from(list.children).forEach((child, idx)=>{
+      // Evita duplicar caso já tenha sido convertido
+      if(child.classList && child.classList.contains("cli-row")) return;
+
+      
+if(child.tagName === "BUTTON" && child.classList.contains("cli-btn")){
+  const btn = child;
+  // cria wrapper sem clonar para manter listeners originais
+  const row = document.createElement("div");
+  row.className = "cli-row";
+  // cria botão excluir
+  const del = document.createElement("button");
+  del.className = "btn-del-cli";
+  del.type = "button";
+  del.setAttribute("data-act","del-cli");
+  del.setAttribute("data-idx", String(btn.getAttribute("data-idx")||idx));
+  del.textContent = "Excluir";
+  // insere wrapper e move o botão original para dentro dele
+  btn.parentNode.insertBefore(row, btn);
+  row.appendChild(btn);
+  row.appendChild(del);
+}
+});
+  }
+
+  // Escuta clique em "Excluir" (delegation na própria lista)
+  document.addEventListener("click", function(ev){
+    var del = ev.target && ev.target.closest && ev.target.closest(".btn-del-cli[data-act='del-cli']");
+    if(!del) return;
+    ev.preventDefault();
+    var idx = Number(del.getAttribute("data-idx"));
+    var arr = loadClientes();
+    if(!(idx >= 0 && idx < arr.length)){ alert("Cliente não encontrado."); return; }
+    var cli = arr[idx];
+
+    if(!confirm('Excluir o cliente "'+(cli.nome||'')+'" e TODO o histórico de compras dele?')) return;
+
+    // remove do array de clientes
+    arr.splice(idx, 1);
+    saveClientes(arr);
+
+    // remove todas as compras do cliente
+    try{
+      var mp = loadMapa();
+      if(cli && cli.id && mp.hasOwnProperty(cli.id)){ delete mp[cli.id]; saveMapa(mp); }
+    }catch(e){}
+
+    // limpa seleção se for o cliente ativo
+    try{
+      var sel = getSel();
+      if(sel && sel.id && cli && cli.id && sel.id === cli.id){
+        setSel({}); // limpa
+      }
+    }catch(e){}
+
+    // Re-renderiza a lista (chamando a função já existente, se houver)
+    try{
+      if(typeof renderClientes === "function"){ renderClientes(); }
+      // após render, reanexa os botões excluir
+      setTimeout(enhanceClientList, 0);
+    }catch(e){}
+
+    // Volta para a seção de clientes se estiver em outra
+    try{
+      var secCli = document.getElementById("sec-clientes");
+      var secCom = document.getElementById("sec-compras");
+      var secHist = document.getElementById("sec-historico");
+      if(secCli && secCom && secHist){
+        secCom.classList.add("hidden"); secCom.setAttribute("aria-hidden","true");
+        secHist.classList.add("hidden"); secHist.setAttribute("aria-hidden","true");
+        secCli.classList.remove("hidden"); secCli.setAttribute("aria-hidden","false");
+      }
+    }catch(e){}
+  }, true);
+
+  // Monkey-patch do renderClientes para adicionar o botão de excluir após cada render
+  document.addEventListener("DOMContentLoaded", function(){
+    if(typeof renderClientes === "function" && !renderClientes.__patchedDelBtn){
+      const _orig = renderClientes;
+      renderClientes = function(){
+        _orig();
+        enhanceClientList();
+      };
+      renderClientes.__patchedDelBtn = true;
+      // Executa uma vez após carregar
+      try{ enhanceClientList(); }catch(e){}
+    }else{
+      // fallback: tenta anexar assim mesmo
+      try{ enhanceClientList(); }catch(e){}
+    }
+  });
+})();
+</script>
+
+
+<!-- === Patch: Botão "Selecionar compra" na seção de WhatsApp === -->
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+
+  function fillCompraSelect(){
+    const sel = getSel();
+    const select = document.getElementById("compraSelect");
+    if(!select) return 0;
+    select.innerHTML = "";
+    if(!sel || !sel.id){
+      const opt = document.createElement("option");
+      opt.value = ""; opt.textContent = "Nenhum cliente selecionado";
+      select.appendChild(opt); return 0;
+    }
+    const arr = getComprasDoCliente(sel.id) || [];
+    if(!arr.length){
+      const opt = document.createElement("option");
+      opt.value = ""; opt.textContent = "Sem compras para este cliente";
+      select.appendChild(opt); return 0;
+    }
+    arr.forEach(c=>{
+      const opt = document.createElement("option");
+      opt.value = c.id || "";
+      opt.textContent = c.descricao || "—";
+      select.appendChild(opt);
+    });
+    return arr.length;
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    const panel = document.getElementById("panelSelCompra");
+    const btn = document.getElementById("btnSelCompraWpp");
+    if(!panel || !btn) return;
+
+    btn.addEventListener("click", function(){
+      const count = fillCompraSelect();
+      panel.classList.remove("hidden");
+      panel.setAttribute("aria-hidden","false");
+      try{
+        const sel = document.getElementById("compraSelect");
+        if(sel){ sel.focus(); }
+      }catch(e){}
+      if(!count){
+        alert("Nenhuma compra encontrada para o cliente atual.");
+      }
+    });
+
+    // Auto-manter select coerente quando salvar uma nova compra
+    try{
+      const btnSalvar = document.getElementById("salvarCompra");
+      if(btnSalvar && !btnSalvar.__boundSelCompraSync){
+        btnSalvar.__boundSelCompraSync = true;
+        btnSalvar.addEventListener("click", function(){
+          // breve atraso para esperar a compra ser salva
+          setTimeout(function(){
+            if(!panel.classList.contains("hidden")) fillCompraSelect();
+          }, 50);
+        });
+      }
+    }catch(e){}
+  });
+})();
+</script>
+
+
+<!-- Failsafe: delegação de clique para botões de cliente -->
+<script data-delegate-cli-click>
+(function(){
+  const $ = (s)=>document.querySelector(s);
+  const KEY_CLI = "crm_clientes_lista_v2";
+  const KEY_SEL = "crm_cliente_selecionado";
+
+  function loadClientes(){ try{ return JSON.parse(localStorage.getItem(KEY_CLI)||"[]"); }catch(e){ return []; } }
+  function setSel(cli){ localStorage.setItem(KEY_SEL, JSON.stringify(cli||{})); }
+
+  function showCompras(){
+    const secClientes = document.getElementById("sec-clientes");
+    const secCompras = document.getElementById("sec-compras");
+    if(secClientes){ secClientes.classList.add("hidden"); secClientes.setAttribute("aria-hidden","true"); }
+    if(secCompras){ secCompras.classList.remove("hidden"); secCompras.setAttribute("aria-hidden","false"); }
+    try{
+      if(typeof atualizarStatus==="function") atualizarStatus();
+      if(typeof hydrateCompras==="function") hydrateCompras();
+      if(typeof renderUltimaCompra==="function") renderUltimaCompra();
+      if(typeof renderHistorico==="function") renderHistorico();
+    }catch(e){}
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    const lista = document.getElementById("lista");
+    if(!lista || lista.__delegateBound) return;
+    lista.__delegateBound = true;
+    lista.addEventListener("click", function(ev){
+      const btn = ev.target && ev.target.closest && ev.target.closest(".cli-btn");
+      if(!btn) return;
+      const idx = Number(btn.getAttribute("data-idx"));
+      const arr = loadClientes();
+      const cliente = arr[idx];
+      if(!cliente){ alert("Cliente não encontrado."); return; }
+      setSel(cliente);
+      showCompras();
+      try{
+        const num = document.getElementById("numero");
+        if(num && cliente.numero){ num.value = cliente.numero; }
+      }catch(e){}
+    });
+  });
+})();
+</script>
+
+
+<!-- === Patch: Selecionar compra ao tocar em "Enviar lembrete" + mensagem personalizada === -->
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+  function fpLabel(v){
+    return v==="cartao" ? "Cartão de crédito"
+         : v==="boleto" ? "Boleto"
+         : v==="dinheiro_parcelado" ? "Dinheiro parcelado"
+         : "—";
+  }
+  function formatDate(iso){
+    if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "—";
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function centavosToReal(cents){
+    const n = Number(cents||0)/100;
+    return n.toFixed(2).replace('.',',');
+  }
+  function needsParcelas(fp){ return fp==="cartao" || fp==="dinheiro_parcelado"; }
+
+  function fillCompraSelect(){
+    const select = document.getElementById("compraSelect");
+    if(!select) return 0;
+    select.innerHTML = "";
+    const sel = getSel();
+    if(!sel || !sel.id){
+      const opt = document.createElement("option");
+      opt.value = ""; opt.textContent = "Nenhum cliente selecionado";
+      select.appendChild(opt);
+      return 0;
+    }
+    const arr = getComprasDoCliente(sel.id) || [];
+    if(!arr.length){
+      const opt = document.createElement("option");
+      opt.value = ""; opt.textContent = "Sem compras para este cliente";
+      select.appendChild(opt);
+      return 0;
+    }
+    arr.forEach(c=>{
+      const opt = document.createElement("option");
+      opt.value = c.id || "";
+      const vencFmt = formatDate(c.venc);
+      const parcFmt = needsParcelas(c.fp||"") ? (c.parcelas||"—") : "—";
+      const valFmt = (c.valor_centavos!=null) ? ("R$ "+centavosToReal(c.valor_centavos)) : "—";
+      opt.textContent = (c.descricao||"—") + (vencFmt!=="—" ? (" — " + vencFmt) : "") + (parcFmt!=="—" ? (" ("+parcFmt+"x)") : "") + (valFmt!=="—" ? (" — "+valFmt) : "");
+      select.appendChild(opt);
+    });
+    return arr.length;
+  }
+
+  function messageFor(sel, comp){
+    const nome = (sel && sel.nome) ? sel.nome : "";
+    const val = (comp && comp.valor_centavos!=null) ? ("R$ " + centavosToReal(comp.valor_centavos)) : "—";
+    const venc = comp && comp.venc ? formatDate(comp.venc) : "—";
+    const parc = (comp && needsParcelas(comp.fp||"")) ? (comp.parcelas || "—") : "—";
+    const forma = fpLabel(comp && comp.fp || "");
+
+    const cumprimento = nome ? `Olá, ${nome}!` : `Olá!`;
+    const corpo = `Segue o lembrete da sua compra:`;
+    const itens = [
+      `• Descrição: ${comp?.descricao || "—"}`,
+      `• Forma de pagamento: ${forma}`,
+      (parc!=="—" ? `• Parcelas: ${parc}` : null),
+      `• Valor: ${val}`,
+      `• Vencimento: ${venc}`
+    ].filter(Boolean).join("\\n");
+
+    const rodape = `Caso já tenha pago, por favor desconsidere. Qualquer dúvida, estou à disposição.`;
+    return `${cumprimento}\n\n${corpo}\n${itens}\n\n${rodape}`;
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    const btnEnviar = document.getElementById("btnEnviar");
+    const panel = document.getElementById("panelSelCompra");
+    const select = document.getElementById("compraSelect");
+
+    if(!btnEnviar) return;
+
+    // Primeira etapa: ao clicar em Enviar, se a compra ainda não foi escolhida, mostra o seletor e interrompe o envio.
+    btnEnviar.addEventListener("click", function(ev){
+      const sel = getSel();
+      if(!sel || !sel.id){
+        // sem cliente: deixa fluxo normal avisar sobre número inválido
+        return;
+      }
+
+      // Se o painel está oculto ou não há opção selecionada, ABRE e pede escolha
+      const needOpen = !panel || panel.classList.contains("hidden");
+      const chosen = select && select.value;
+      if(needOpen || !chosen){
+        // impedir envio nesta primeira vez
+        ev.preventDefault();
+        ev.stopPropagation();
+        if(panel){
+          fillCompraSelect();
+          panel.classList.remove("hidden");
+          panel.setAttribute("aria-hidden","false");
+          try{ select && select.focus(); }catch(e){}
+        }
+        // marca estado para próxima tentativa
+        btnEnviar.dataset.awaitingCompra = "1";
+        return;
+      }
+
+      // Se já existe compra escolhida e passamos da fase de seleção, personalize a mensagem antes de enviar
+      try{
+        const arr = getComprasDoCliente(sel.id) || [];
+        const comp = arr.find(c => (c.id||"") === select.value) || arr[arr.length-1] || null;
+        if(comp){
+          const msg = messageFor(sel, comp);
+          const ta = document.getElementById("mensagem");
+          if(ta) ta.value = msg;
+        }
+      }catch(e){}
+      // deixa fluir para o handler existente que abre o WhatsApp
+      // (não chamamos preventDefault aqui)
+      delete btnEnviar.dataset.awaitingCompra;
+    }, true);
+
+    // Também, quando o usuário escolher uma compra manualmente, já personaliza a mensagem
+    if(select){
+      select.addEventListener("change", function(){
+        const sel = getSel();
+        if(!sel || !sel.id) return;
+        const arr = getComprasDoCliente(sel.id) || [];
+        const comp = arr.find(c => (c.id||"") === select.value) || null;
+        if(comp){
+          const ta = document.getElementById("mensagem");
+          if(ta) ta.value = messageFor(sel, comp);
+        }
+      });
+    }
+
+    // Depois de salvar uma nova compra, se o painel estiver aberto, recarrega as opções
+    const btnSalvar = document.getElementById("salvarCompra");
+    if(btnSalvar && !btnSalvar.__boundSelCompraSync2){
+      btnSalvar.__boundSelCompraSync2 = true;
+      btnSalvar.addEventListener("click", function(){
+        setTimeout(function(){
+          if(panel && !panel.classList.contains("hidden")) fillCompraSelect();
+        }, 80);
+      });
+    }
+  });
+})();
+</script>
+
+
+<!-- === Patch: Mensagem humanizada de cobrança (personalizada) === -->
+<script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+  function fpLabel(v){
+    return v==="cartao" ? "Cartão de crédito"
+         : v==="boleto" ? "Boleto"
+         : v==="dinheiro_parcelado" ? "Dinheiro parcelado"
+         : "—";
+  }
+  function needsParcelas(fp){ return fp==="cartao" || fp==="dinheiro_parcelado"; }
+  function formatDate(iso){
+    if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "—";
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function centavosToReal(cents){
+    const n = Number(cents||0)/100;
+    return n.toFixed(2).replace('.',',');
+  }
+
+  function buildHumanizedMessage(sel, comp){
+    const nome = (sel && sel.nome) ? sel.nome.split(" ")[0] : ""; // usa primeiro nome se possível
+    const saudacao = nome ? `Olá, ${nome}! Tudo bem?` : `Olá! Tudo bem?`;
+
+    const desc = comp?.descricao || "sua compra";
+    const forma = fpLabel(comp?.fp || "");
+    const parcelas = needsParcelas(comp?.fp||"") ? (comp?.parcelas || "—") : null;
+    const valor = (comp && comp.valor_centavos!=null) ? ("R$ " + centavosToReal(comp.valor_centavos)) : "—";
+    const venc = comp?.venc ? formatDate(comp.venc) : "—";
+
+    const corpo = `Passando para te lembrar com carinho sobre ${desc}.`;
+    const detalhes = [
+      `• Valor: ${valor}`,
+      `• Forma de pagamento: ${forma}`,
+      parcelas ? `• Parcelas: ${parcelas}` : null,
+      `• Vencimento: ${venc}`
+    ].filter(Boolean).join("\n");
+
+    const call = `Se já tiver pago, por favor desconsidere 🙏. Se precisar, posso te enviar o código/recibo novamente ou combinar a melhor forma.`;
+    const cta = `Me avisa por aqui se posso te ajudar com algo ou quando conseguir realizar o pagamento? 🙂`;
+    const assinatura = `Obrigado(a)!`;
+
+    return `${saudacao}
+
+${corpo}
+${detalhes}
+
+${call}
+${cta}
+
+${assinatura}`;
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    const select = document.getElementById("compraSelect");
+    // Quando escolher uma compra manualmente, gera a mensagem humanizada
+    if(select && !select.__boundHumanized){
+      select.__boundHumanized = true;
+      select.addEventListener("change", function(){
+        const sel = getSel();
+        if(!sel || !sel.id) return;
+        const arr = getComprasDoCliente(sel.id) || [];
+        const comp = arr.find(c => (c.id||"") === select.value) || null;
+        if(!comp) return;
+        const ta = document.getElementById("mensagem");
+        if(ta){ ta.value = buildHumanizedMessage(sel, comp); }
+      });
+    }
+
+    // No botão Enviar: se houver compra escolhida e a mensagem estiver vazia ou padrão, substitui por humanizada
+    const btnEnviar = document.getElementById("btnEnviar");
+    if(btnEnviar && !btnEnviar.__boundHumanizedSend){
+      btnEnviar.__boundHumanizedSend = true;
+      btnEnviar.addEventListener("click", function(){
+        const sel = getSel();
+        if(!sel || !sel.id) return;
+        const arr = getComprasDoCliente(sel.id) || [];
+        const chosenId = (document.getElementById("compraSelect")||{}).value || "";
+        const comp = arr.find(c => (c.id||"") === chosenId) || arr[arr.length-1] || null;
+        if(!comp) return;
+
+        const ta = document.getElementById("mensagem");
+        if(!ta) return;
+        const atual = (ta.value||"").trim();
+        const isDefault = atual.startsWith("Olá!") || atual === "" || /lembrete referente ao vencimento/.test(atual);
+        if(isDefault){
+          ta.value = buildHumanizedMessage(sel, comp);
+        }
+      }, true);
+    }
+  });
+})();
+</script>
+  </div>
+
+  
+  
+
+  <script>
+  (function(){
+    // CHAVES DE STORAGE (mantidas)
+    const KEY_CLI = "crm_clientes_lista_v2";              // [ {id,nome,numero} ]
+    const KEY_SEL = "crm_cliente_selecionado";            // {id,nome,numero}
+    const KEY_COM_MAP = "whapi_crm_compras_por_cliente";  // { [idCliente]: [ {id,descricao,fp,parcelas,venc,primeiro,valor_centavos,status,savedAt} ] }
+
+    // HELPERS
+    const $ = (s)=>document.querySelector(s);
+    const $$ = (s)=>Array.from(document.querySelectorAll(s));
+    const secClientes = $("#sec-clientes");
+    const secCompras  = $("#sec-compras");
+    const statusCliente = $("#statusCliente");
+    const clienteAtivo = $("#clienteAtivo");
+
+    const uid = ()=> crypto.randomUUID ? crypto.randomUUID() : ("c"+Math.random().toString(36).slice(2)+Date.now().toString(36));
+
+    // Datas estáveis (America/Bahia)
+    function hojeBahiaISO(){
+      const now = new Date();
+      const parts = new Date(now.toLocaleString('en-US', { timeZone: 'America/Bahia' }));
+      const y = parts.getFullYear();
+      const m = String(parts.getMonth()+1).padStart(2,'0');
+      const d = String(parts.getDate()).padStart(2,'0');
+      return `${y}-${m}-${d}`;
+    }
+    function diffDias(aISO, bISO){
+      const a = new Date(`${aISO}T00:00:00-03:00`);
+      const b = new Date(`${bISO}T00:00:00-03:00`);
+      return Math.round((a-b)/(1000*60*60*24));
+    }
+    function statusDaCompra(vencISO, statusAtual){
+      if(statusAtual === 'pago') return 'pago';
+      return diffDias(vencISO, hojeBahiaISO()) < 0 ? 'atrasado' : 'aberto';
+    }
+
+    function realToCentavos(vStr){
+      const n = Number(String(vStr||'').replace(',','.'));
+      return Number.isFinite(n) ? Math.round(n*100) : 0;
+    }
+    function centavosToReal(cents){
+      const n = Number(cents||0)/100;
+      return n.toFixed(2).replace('.',',');
+    }
+    function formatDate(iso){
+      if(!iso || !/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return "—";
+      const [y,m,d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+    function fpLabel(v){
+      return v==="cartao" ? "Cartão de crédito"
+           : v==="boleto" ? "Boleto"
+           : v==="dinheiro_parcelado" ? "Dinheiro parcelado"
+           : "—";
+    }
+    function needsParcelas(fp){ return fp==="cartao" || fp==="dinheiro_parcelado"; }
+        function renderCompraForm(d){
+      $("#r_desc").textContent = d.descricao || "—";
+      $("#r_fp").textContent = fpLabel(d.fp || "");
+      $("#r_parc").textContent = needsParcelas(d.fp||"") ? (d.parcelas || "—") : "—";
+      $("#r_venc").textContent = formatDate(d.venc);
+      $("#r_primeiro").textContent = formatDate(d.primeiro);
+      $("#r_valor").textContent = (d.valor_centavos!=null) ? ("R$ "+centavosToReal(d.valor_centavos)) : "—";
+      $("#r_status").textContent = d.status || "—";
+    }
+
+    
+    function setNumeroFromSel(){
+      try{
+        const s = getSel();
+        const num = (s && s.numero) ? String(s.numero) : "";
+        const input = document.getElementById("numero");
+        if(input) input.value = num;
+      }catch(e){}
+    }
+    
+    
+    // === Acessibilidade: foco e landmarks ===
+    function focusFirstIn(rootSel){
+      try{
+        const root = (typeof rootSel==="string") ? document.querySelector(rootSel) : rootSel;
+        if(!root) return;
+        // ordem de campos mais prováveis
+        const candidate = root.querySelector('input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])');
+        if(candidate){ candidate.focus({preventScroll:false}); }
+      }catch(e){}
+    }
+    function setupSectionRegions(){
+      try{
+        ['sec-clientes','sec-compras','sec-historico'].forEach(secId=>{
+          const sec = document.getElementById(secId);
+          if(!sec) return;
+          if(!sec.hasAttribute('role')) sec.setAttribute('role','region');
+          // garanta que o h2 tenha id e vincule via aria-labelledby
+          let h2 = sec.querySelector('h2');
+          if(!h2){
+            // fallback: cria um h2 invisível com título genérico
+            h2 = document.createElement('h2');
+            h2.textContent = (secId==='sec-clientes' ? 'Clientes' : 'Compras');
+            h2.className = 'sr-only';
+            sec.prepend(h2);
+          }
+          if(!h2.id){
+            h2.id = secId + '-title';
+          }
+          if(!sec.hasAttribute('aria-labelledby')){
+            sec.setAttribute('aria-labelledby', h2.id);
+          }
+        });
+      }catch(e){}
+    }
+
+    function showCompras(){
+      secClientes.classList.add("hidden");
+      secClientes.setAttribute("aria-hidden","true");
+      secCompras.classList.remove("hidden");
+      secCompras.setAttribute("aria-hidden","false");
+      atualizarStatus();
+      hydrateCompras();
+      setNumeroFromSel();
+      renderUltimaCompra();
+      renderHistorico();
+      if(location.hash === "#historico"){ try{ renderHistoricoSection(); }catch(e){} }
+      // foco no primeiro campo útil da seção de compras
+      focusFirstIn("#sec-compras");
+      }
+    function showClientes(){
+      secCompras.classList.add("hidden");
+      secCompras.setAttribute("aria-hidden","true");
+      secClientes.classList.remove("hidden");
+      secClientes.setAttribute("aria-hidden","false");
+      atualizarStatus();
+      renderClientes();
+      // foco no primeiro campo útil da seção de clientes
+      focusFirstIn("#sec-clientes");
+      }
+    function atualizarStatus(){
+      const sel = getSel();
+      if(sel && sel.nome){
+        statusCliente.textContent = "Cliente selecionado: " + sel.nome;
+        clienteAtivo.textContent = "Cliente: " + sel.nome;
+      } else {
+        statusCliente.textContent = "Nenhum cliente selecionado";
+        clienteAtivo.textContent = "Cliente: —";
+      }
+    }
+
+    // STORAGE CLIENTES
+    function loadClientes(){ try{ return JSON.parse(localStorage.getItem(KEY_CLI)||"[]"); }catch{ return []; } }
+    function saveClientes(arr){ localStorage.setItem(KEY_CLI, JSON.stringify(arr||[])); }
+    function setSel(cli){ localStorage.setItem(KEY_SEL, JSON.stringify(cli||{})); atualizarStatus(); }
+    function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); } catch{ return {}; } }
+
+    // STORAGE COMPRAS POR CLIENTE
+    function loadMapa(){ try{ return JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); } catch{ return {}; } }
+    function saveMapa(map){ localStorage.setItem(KEY_COM_MAP, JSON.stringify(map||{})); }
+    function addCompraParaCliente(idCliente, compra){
+      const map = loadMapa();
+      if(!map[idCliente]) map[idCliente] = [];
+      map[idCliente].push(compra);
+      saveMapa(map);
+    }
+    function getComprasDoCliente(idCliente){
+      const map = loadMapa();
+      return map[idCliente] || [];
+    }
+    function updateCompra(clienteId, compraId, patch){
+      const map = loadMapa();
+      const arr = (map[clienteId]||[]);
+      const i = arr.findIndex(x => x.id === compraId);
+      if(i>=0){
+        arr[i] = { ...arr[i], ...patch };
+        map[clienteId] = arr;
+        saveMapa(map);
+      }
+    }
+    function deleteCompra(clienteId, compraId){
+      const map = loadMapa();
+      map[clienteId] = (map[clienteId]||[]).filter(x => x.id !== compraId);
+      saveMapa(map);
+    }
+
+    // RENDER CLIENTES
+    function renderClientes(){
+      const list = $("#lista");
+      const arr = loadClientes();
+      if(!arr.length){ list.innerHTML = '<small class="muted">Nenhum cliente por enquanto.</small>'; return; }
+      list.innerHTML = arr.map((c,idx)=>{
+        const nome = (c.nome||'').trim() || '(Sem nome)';
+        const numero = (c.numero||'').trim();
+        return '<button class="cli-btn" data-idx="'+idx+'" title="Cliente: '+nome+' — WhatsApp: '+(numero||"—")+'">'+nome+'</button>';
+      }).join("");
+      list.querySelectorAll(".cli-btn").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const idx = Number(btn.getAttribute("data-idx"));
+          const arrAtual = loadClientes();
+          const cliente = arrAtual[idx];
+          if(!cliente){ alert("Cliente não encontrado."); return; }
+          setSel(cliente);
+          showCompras();
+          setNumeroFromSel();
+        });
+      });
+    }
+
+    // AÇÕES CLIENTES
+    $("#addCli").addEventListener("click", ()=>{
+      const nome = $("#nome").value.trim();
+      const numero = $("#zap").value.replace(/\\D/g,"");
+      if(!nome){ alert("Informe o nome."); return; }
+      if(!numero){ alert("Informe o WhatsApp (somente números)."); return; }
+
+      const arr = loadClientes();
+      if(arr.some(c => (c.numero||"") === numero)){
+        alert("Já existe um cliente com esse WhatsApp.");
+        return;
+      }
+
+      const id = uid();
+      arr.push({ id, nome, numero });
+      saveClientes(arr);
+      $("#nome").value=""; $("#zap").value="";
+      renderClientes();
+    });
+    $("#limparCli").addEventListener("click", ()=>{
+      if(confirm("Apagar todos os clientes? Isso não remove o histórico de compras.")){
+        localStorage.removeItem(KEY_CLI);
+        renderClientes();
+      }
+    });
+    
+
+    
+    $("#limparTudo").addEventListener("click", ()=>{
+      if(confirm("APAGAR TUDO?\n\nIsto vai remover:\n- Todos os clientes\n- Todas as compras (de todos os clientes)\n- A seleção de cliente atual\n\nEsta ação não pode ser desfeita.")){
+        try{
+          localStorage.removeItem(KEY_CLI);
+          localStorage.removeItem(KEY_COM_MAP);
+          try{ localStorage.removeItem(KEY_SEL); }catch(e){}
+          renderClientes();
+          const cont = document.getElementById("historico");
+          if(cont) cont.innerHTML = '<div class="empty">Sem compras cadastradas para este cliente.</div>';
+          showClientes();
+        }catch(e){
+          alert("Não foi possível limpar tudo: " + e);
+        }
+      }
+    });
+// ---- COMPRAS (por cliente) ----
+    // Preenche o resumo com a ÚLTIMA compra salva do cliente selecionado
+    function renderUltimaCompra(){
+      try{
+        const sel = getSel();
+        if(!sel || !sel.id){ renderCompraForm({}); return; }
+        const lista = getComprasDoCliente(sel.id) || [];
+        if(lista.length){
+          const d = lista[lista.length-1];
+          d.status = statusDaCompra(d.venc, d.status || 'aberto');
+          renderCompraForm(d);
+        } else {
+          renderCompraForm({});
+        }
+      }catch(e){ renderCompraForm({}); }
+    }
+
+    function hydrateCompras(){
+      // Limpa o formulário (não reaproveitar dados entre clientes)
+      $("#descricao").value = "";
+      $$('input[name="fp"]').forEach(x=> x.checked=false);
+      $("#parcelas").value = "";
+      $("#valor").value = "";
+      $("#venc").value = "";
+      $("#primeiro").value = "";
+      const __sel = getSel();
+      $("#numero").value = (__sel && __sel.numero) ? __sel.numero : "";
+      $("#mensagem").value = "";
+// limpar select de compras
+      $("#compraSelect").innerHTML = "";
+    }
+
+    function renderHistorico(){
+      const __c = document.getElementById("historico");
+      if(!__c) return;
+      const cont = $("#historico");
+      const sel = getSel();
+      const select = $("#compraSelect");
+      if(!sel || !sel.id){
+        cont.innerHTML = '<div class="empty">Nenhum cliente selecionado. Selecione um cliente para ver o histórico.</div>';
+        select.innerHTML = "";
+        return;
+      }
+      // Atualiza status on-the-fly
+      const lista = getComprasDoCliente(sel.id).map(c => {
+        const novoStatus = statusDaCompra(c.venc, c.status||'aberto');
+        if(novoStatus !== (c.status||'aberto')){
+          c.status = novoStatus;
+          updateCompra(sel.id, c.id, { status: novoStatus });
+        }
+        return c;
+      });
+
+      // Popular select (compra para enviar)
+      if(lista.length){
+        select.innerHTML = "";
+      }
+
+      if(!lista.length){
+        cont.innerHTML = '<div class="empty">Sem compras cadastradas para este cliente.</div>';
+        return;
+      }
+      // Habilita/desabilita envio pelo Whats conforme disponibilidade
+      (function(){
+        const btn = $("#btnEnviar");
+        if(btn){ btn.disabled = !lista.length; }
+      })();
+
+      const rows = lista.map((d,i)=>{
+        const valorFmt = (d.valor_centavos!=null) ? ('R$ '+centavosToReal(d.valor_centavos)) : '—';
+        const statusFmt = d.status || statusDaCompra(d.venc, d.status||'aberto');
+        return '<tr>'+
+          '<td>'+ (i+1) +'</td>'+
+          '<td>'+ (d.descricao||"—") +'</td>'+
+          '<td>'+ fpLabel(d.fp||"") +'</td>'+
+          '<td>'+ (needsParcelas(d.fp||"") ? (d.parcelas||"—") : "—") +'</td>'+
+          '<td>'+ formatDate(d.venc) +'</td>'+
+          '<td>'+ formatDate(d.primeiro) +'</td>'+
+          '<td>'+ valorFmt +'</td>'+
+          '<td>'+ statusFmt +'</td>'+
+          '<td>'+ (d.savedAt ? new Date(d.savedAt).toLocaleString() : "—") +'</td>'+
+          '<td class="actions">'+
+            (d.id ? '<button class="btn small alt" data-act="pago" data-id="'+d.id+'">Marcar pago</button>' : '')+
+            (d.id ? '<button class="btn small ghost" data-act="del" data-id="'+d.id+'">Excluir</button>' : '')+
+          '</td>'+
+        '</tr>';
+      }).join("");
+      cont.innerHTML = '<table class="table">'+
+        '<thead><tr><th>#</th><th>Descrição</th><th>Forma</th><th>Parcelas</th><th>Vencimento</th><th>1º Pagamento</th><th>Valor</th><th>Status</th><th>Registrado em</th><th>Ações</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody></table>';
+
+      // ações por linha
+      cont.querySelectorAll('button[data-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const act = btn.getAttribute('data-act');
+          if(act === 'pago'){
+            updateCompra(sel.id, id, { status: 'pago' });
+          } else if(act === 'del'){
+            if(confirm('Excluir esta compra?')) deleteCompra(sel.id, id);
+          }
+          renderHistorico();
+      if(location.hash === "#historico"){ try{ renderHistoricoSection(); }catch(e){} }
+        });
+      });
+    }
+
+    
+
+    $("#salvarCompra").addEventListener("click", ()=>{
+      const sel = getSel();
+      if(!sel || !sel.id){ alert("Selecione um cliente antes de salvar a compra."); return; }
+      
+      const descricao = $("#descricao").value.trim();
+      const fp = ($$('input[name="fp"]').find(x=>x.checked)||{}).value || "";
+      const parcelas = $("#parcelas").value;
+      const valor_centavos = realToCentavos($("#valor").value);
+      const venc = $("#venc").value;
+      const primeiro = $("#primeiro").value;
+
+      if(!descricao){ alert("Informe o que foi comprado (descrição)."); return; }
+      if(!fp){ alert("Selecione a forma de pagamento."); return; }
+      if(needsParcelas(fp) && (!parcelas || Number(parcelas) < 1)){ alert("Informe a quantidade de parcelas (>=1)."); return; }
+      if(!venc){ alert("Defina a data de vencimento."); return; }
+      if(!primeiro){ alert("Defina a data do primeiro pagamento."); return; }
+      if(!valor_centavos){ alert("Informe um valor válido."); return; }
+
+      const registro = {
+        id: uid(),
+        descricao, fp,
+        parcelas: needsParcelas(fp) ? String(parcelas) : "",
+        venc, primeiro,
+        valor_centavos,
+        status: statusDaCompra(venc, 'aberto'),
+        savedAt: new Date().toISOString()
+      };
+
+      if(sel && sel.id){
+        addCompraParaCliente(sel.id, registro);
+        alert("Compra salva para o cliente: " + (sel.nome||""));
+      }
+renderCompraForm(registro); // mostra os dados salvos no resumo
+      renderHistorico();
+      if(location.hash === "#historico"){ try{ renderHistoricoSection(); }catch(e){} }
+      // limpa apenas os campos de entrada, não o resumo
+      $("#descricao").value = "";
+      $$('input[name="fp"]').forEach(x=> x.checked=false);
+      $("#parcelas").value = "";
+      $("#valor").value = "";
+      $("#venc").value = "";
+      $("#primeiro").value = "";
+      const __sel = getSel();
+      $("#numero").value = (__sel && __sel.numero) ? __sel.numero : "";
+      $("#mensagem").value = "";
+       // limpa o form depois de salvar
+    });
+$("#limparCompra").addEventListener("click", ()=>{
+      if(confirm("Limpar o formulário de compra? (Histórico permanece salvo)")){
+        hydrateCompras();
+      }
+    });
+
+    $("#voltarClientes").addEventListener("click", showClientes);
+
+    // WhatsApp
+    
+    // === Normalização de número WhatsApp (Brasil) ===
+    function normalizeBRWhats(num){
+      try{
+        const digits = String(num||'').replace(/\D/g,'');
+        if(!digits) return '';
+        if(digits.startsWith('55')) return digits; // já com DDI
+        if(digits.length===10 || digits.length===11) return '55' + digits; // DDI + DDD + número
+        return digits; // fallback: mantém
+      }catch(e){ return String(num||'').replace(/\D/g,''); }
+    }
+
+    function abrirWhatsAppComResumo(){
+      const sel = getSel();
+      let numero = $("#numero").value;
+      numero = normalizeBRWhats(numero);
+      if(!numero){ alert("Digite um número de WhatsApp válido."); return; }
+
+      const cabecalho = ($("#mensagem").value||"").trim() || `Olá! Este é um lembrete referente ao vencimento da sua compra.
+Por gentileza, pedimos que realize o pagamento até a data acordada.
+Caso já tenha efetuado, favor desconsiderar esta mensagem.`;
+
+      let d = null;
+      if(sel && sel.id){
+        const lista = getComprasDoCliente(sel.id);
+        const idEscolhido = $("#compraSelect").value;
+        d = lista.find(x => x.id === idEscolhido) || lista[lista.length-1];
+      }
+
+      let detalhes = "Nenhum registro encontrado.";
+      if(d){
+        d.status = statusDaCompra(d.venc, d.status);
+        detalhes = [
+          "Detalhes da compra:",
+          "- Descrição: " + (d.descricao || "(não definido)"),
+          "- Forma de pagamento: " + fpLabel(d.fp || ""),
+          (needsParcelas(d.fp||"") ? "- Parcelas: " + (d.parcelas || "(não definido)") : null),
+          "- Valor: " + (d.valor_centavos!=null ? ("R$ "+centavosToReal(d.valor_centavos)) : "(não definido)"),
+          "- Vencimento: " + ((d.venc && formatDate(d.venc)) || "(não definido)"),
+          "- Status: " + (d.status || "aberto")
+        ].filter(Boolean).join("\\n");
+      }
+
+      const texto = encodeURIComponent(cabecalho + "\\n\\n" + detalhes);
+      const isMob = /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
+      const url = isMob
+        ? "https://wa.me/" + numero + "?text=" + texto
+        : "https://web.whatsapp.com/send?phone=" + numero + "&text=" + texto;
+      window.open(url, "_blank");
+    }
+    
+    // === UI: Parcelas (mostrar/ocultar conforme forma de pagamento) ===
+    function __updateParcelasUI(){
+      try{
+        const fpSel = ($$('input[name="fp"]').find(x=>x.checked) || {}).value || "";
+        const precisa = (fpSel==="cartao" || fpSel==="dinheiro_parcelado");
+        const box = document.getElementById("parcelasBox");
+        const parcelasInput = document.getElementById("parcelas");
+        if(!box || !parcelasInput) return;
+
+        if(precisa){
+          box.classList.remove("hidden");
+          box.setAttribute("aria-hidden","false");
+        } else {
+          box.classList.add("hidden");
+          box.setAttribute("aria-hidden","true");
+          parcelasInput.value = "";
+        }
+
+        // Atualiza o resumo dinâmico
+        $("#r_fp").textContent = fpLabel(fpSel || "");
+        $("#r_parc").textContent = precisa ? (parcelasInput.value || "—") : "—";
+      }catch(e){}
+    }
+
+    // Liga eventos nos rádios e no campo parcelas
+    $$('#formas input[name="fp"]').forEach(inp=>{
+      inp.addEventListener('change', __updateParcelasUI);
+    });
+    const __parcelasField = document.getElementById('parcelas');
+    if(__parcelasField){
+      __parcelasField.addEventListener('input', __updateParcelasUI);
+    }
+
+    // Garantir estado inicial coerente ao abrir a tela
+    __updateParcelasUI();
+
+    
+    
+    // ===== Historico (seção dedicada) =====
+    function statusGeralDoCliente(lista){
+      if(!lista || !lista.length) return "sem compras";
+      // Recalcula status de cada compra usando a lógica atual
+      const sts = lista.map(c => statusDaCompra(c.venc, c.status||'aberto'));
+      if(sts.includes('atrasado')) return "em atraso";
+      if(sts.includes('aberto')) return "com compras em aberto";
+      return "sem pendências";
+    }
+    function renderHistoricoSection(){
+      const sel = getSel();
+      const cont = document.getElementById("histTable");
+      const pillCli = document.getElementById("histCliente");
+      const pillSts = document.getElementById("histStatus");
+      if(pillCli) pillCli.textContent = "Cliente: " + (sel && sel.nome ? sel.nome : "—");
+
+      if(!sel || !sel.id){
+        if(pillSts) pillSts.textContent = "Status do cliente: —";
+        if(cont) cont.innerHTML = '<div class="empty">Nenhum cliente selecionado. Selecione um cliente para ver o histórico.</div>';
+        return;
+      }
+
+      // Atualiza status das compras e monta tabela
+      const lista = getComprasDoCliente(sel.id).map(c => {
+        c.status = statusDaCompra(c.venc, c.status||'aberto');
+        return c;
+      });
+      if(pillSts) pillSts.textContent = "Status do cliente: " + statusGeralDoCliente(lista);
+
+      if(!cont) return;
+      if(!lista.length){
+        cont.innerHTML = '<div class="empty">Sem compras cadastradas para este cliente.</div>';
+        return;
+      }
+      const rows = lista.map((d,i)=>{
+        const valorFmt = (d.valor_centavos!=null) ? ('R$ '+centavosToReal(d.valor_centavos)) : '—';
+        const parcFmt = (needsParcelas(d.fp||"") ? (d.parcelas||"—") : "—");
+        return '<tr>'+
+          '<td>'+ (i+1) +'</td>'+
+          '<td>'+ (d.descricao||"—") +'</td>'+
+          '<td>'+ fpLabel(d.fp||"") +'</td>'+
+          '<td>'+ parcFmt +'</td>'+
+          '<td>'+ formatDate(d.venc) +'</td>'+
+          '<td>'+ formatDate(d.primeiro) +'</td>'+
+          '<td>'+ valorFmt +'</td>'+
+          '<td>'+ (d.status||"—") +'</td>'+
+          '<td>'+ (d.savedAt ? new Date(d.savedAt).toLocaleString() : "—") +'</td>'+
+        '</tr>';
+      }).join("");
+
+      cont.innerHTML = '<div style="overflow-x:auto"><table class="table">'+
+        '<thead><tr><th>#</th><th>Descrição</th><th>Forma</th><th>Parcelas</th><th>Vencimento</th><th>1º Pagamento</th><th>Valor</th><th>Status</th><th>Registrado em</th></tr></thead>'+
+        '<tbody>'+rows+'</tbody></table></div>';
+    }
+
+    function showHistorico(){
+      try{
+        secClientes.classList.add("hidden");
+        secClientes.setAttribute("aria-hidden","true");
+        secCompras.classList.add("hidden");
+        secCompras.setAttribute("aria-hidden","true");
+      }catch(e){}
+      const secHist = document.getElementById("sec-historico");
+      if(secHist){
+        secHist.classList.remove("hidden");
+        secHist.setAttribute("aria-hidden","false");
+      }
+      focusFirstIn("#sec-historico");
+      location.hash = "#historico";
+    }
+
+    document.getElementById("btnEnviar").addEventListener("click", abrirWhatsAppComResumo);
+    const __btnVoltarHist = document.getElementById("voltarComprasFromHist"); if(__btnVoltarHist){ __btnVoltarHist.addEventListener("click", showCompras); }
+    const __btnHistorico = document.getElementById("btnHistorico"); if(__btnHistorico){ __btnHistorico.addEventListener("click", showHistorico); }
+
+    // Inicialização
+    setupSectionRegions();
+    renderClientes();
+    atualizarStatus();
+    if(location.hash === "#compras"){ showCompras(); } else if(location.hash === "#historico"){ showHistorico(); }
+  })();
+  </script><script>
+(function(){
+  // Chaves iguais às do CRM
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+  function deleteCompra(clienteId, compraId){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      const arr = (map[clienteId]||[]).filter(x => (x.id||"") !== compraId);
+      map[clienteId] = arr;
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+      return true;
+    }catch(e){ return false; }
+  }
+  function selectCompraForEdit(clienteId, compraId){
+    try{
+      localStorage.setItem("crm_compra_editar_id", String(compraId||""));
+      // Mantém o cliente selecionado já salvo no KEY_SEL
+      // Navega para a página de compras do CRM
+      // redirecionamento externo removido
+    }catch(e){}
+  }
+
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+
+  const btn = document.getElementById("btnSelCompra");
+  const box = document.getElementById("listaCompras");
+
+  if(btn && box){
+    btn.addEventListener("click", ()=>{
+      const sel = getSel();
+      const arr = (sel && sel.id) ? (getComprasDoCliente(sel.id) || []) : [];
+      if(!arr.length){
+        box.innerHTML = '<div style="opacity:.8">Sem compras cadastradas para o cliente selecionado.</div>';
+      }else{
+        box.innerHTML = arr.map(d=>{
+        const id = d.id||'';
+          const nome = (d && d.descricao) ? String(d.descricao) : "—";
+          const safe = nome.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+          return `\n<div>\n  <button class=\"cli-btn\" data-id=\"${id}\" title=\"${safe}\">${safe}</button>\n  <div class=\"det-card\" id=\"det-${id}\"></div>\n</div>`;
+        }).join("");
+      }
+      // exibe (ocupa 100% da linha por CSS .cli-btn)
+      if(box.classList.contains("hidden")){
+        box.classList.remove("hidden");
+        box.setAttribute("aria-hidden","false");
+      }else{
+        // Se já está visível, alterna para esconder/mostrar
+        box.classList.add("hidden");
+        box.setAttribute("aria-hidden","true");
+      }
+    });
+  }
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+  function deleteCompra(clienteId, compraId){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      const arr = (map[clienteId]||[]).filter(x => (x.id||"") !== compraId);
+      map[clienteId] = arr;
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+      return true;
+    }catch(e){ return false; }
+  }
+  function selectCompraForEdit(clienteId, compraId){
+    try{
+      localStorage.setItem("crm_compra_editar_id", String(compraId||""));
+      // Mantém o cliente selecionado já salvo no KEY_SEL
+      // Navega para a página de compras do CRM
+      // redirecionamento externo removido
+    }catch(e){}
+  }
+
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+
+  const btnOpen = document.getElementById("btnExportCSV");
+  const panel = document.getElementById("exportPanel");
+  const select = document.getElementById("exportCompra");
+  const doExport = document.getElementById("doExportCSV");
+
+  function fillOptions(){
+    const sel = getSel();
+    const arr = (sel && sel.id) ? (getComprasDoCliente(sel.id)||[]) : [];
+    select.innerHTML = "";
+    if(!arr.length){
+      const opt = document.createElement('option');
+      opt.value = "";
+      opt.textContent = "Sem compras para este cliente";
+      select.appendChild(opt);
+      return [];
+    }
+    arr.forEach(c=>{
+      const nome = (c && c.descricao) ? String(c.descricao) : "—";
+      const opt = document.createElement("option");
+      opt.value = c.id || "";
+      opt.textContent = nome;
+      select.appendChild(opt);
+    });
+    return arr;
+  }
+
+  if(btnOpen && panel && select && doExport){
+    btnOpen.addEventListener("click", ()=>{
+      fillOptions();
+      panel.classList.remove("hidden");
+      panel.setAttribute("aria-hidden","false");
+      try{ select.focus(); }catch(e){}
+    });
+
+    doExport.addEventListener("click", ()=>{
+      const sel = getSel();
+      if(!sel || !sel.id){ alert("Selecione um cliente na página principal antes."); return; }
+      const arr = getComprasDoCliente(sel.id);
+      if(!arr.length){ alert("Nenhuma compra encontrada para este cliente."); return; }
+      const id = select.value;
+      const compra = arr.find(c => (c.id||"") === id) || null;
+      if(!compra){ alert("Escolha uma compra para exportar."); return; }
+
+      // Exporta apenas a DESCRIÇÃO da compra selecionada
+const header = ["Descrição"];
+const rows = [[compra.descricao || "—"]];
+
+// Monta CSV com quebra de linha Windows-friendly e aspas escapadas
+const csv = [header, ...rows]
+  .map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(","))
+  .join("\r\n");
+
+// Adiciona BOM para abrir corretamente no Excel/Sheets
+const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const nomeCli = (sel && sel.nome) ? String(sel.nome).replace(/[^a-z0-9_\-]+/gi, "_") : "cliente";
+      a.download = `compra_${nomeCli}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+  function deleteCompra(clienteId, compraId){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      const arr = (map[clienteId]||[]).filter(x => (x.id||"") !== compraId);
+      map[clienteId] = arr;
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+      return true;
+    }catch(e){ return false; }
+  }
+  function selectCompraForEdit(clienteId, compraId){
+    try{
+      localStorage.setItem("crm_compra_editar_id", String(compraId||""));
+      // Mantém o cliente selecionado já salvo no KEY_SEL
+      // Navega para a página de compras do CRM
+      // redirecionamento externo removido
+    }catch(e){}
+  }
+
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function formatDate(iso){
+    if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "—";
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function fpLabel(v){
+    return v==="cartao" ? "Cartão de crédito"
+         : v==="boleto" ? "Boleto"
+         : v==="dinheiro_parcelado" ? "Dinheiro parcelado"
+         : "—";
+  }
+  function centavosToReal(cents){
+    const n = Number(cents||0)/100;
+    return n.toFixed(2).replace('.',',');
+  }
+
+  const box = document.getElementById("listaCompras");
+  if(box){
+    box.addEventListener("click", (ev)=>{
+      
+// --- Ações dentro dos cartões (Editar / Excluir) ---
+const actionBtn = ev.target.closest('[data-act]');
+if(actionBtn){
+  const act = actionBtn.getAttribute('data-act');
+  const id = actionBtn.getAttribute('data-id') || "";
+  const sel = getSel();
+  if(!sel || !sel.id){ alert("Selecione um cliente na página principal antes."); return; }
+  if(act === 'edit'){
+  // Abrir o EDITOR INTERNO (mesmo arquivo), sem sair da página
+  localStorage.setItem("crm_compra_editar_id", String(id));
+  if (window.__crmShowEditor) { window.__crmShowEditor(id); }
+  else { /* fallback: mantém no histórico */ }
+  return;
+}
+  if(act === 'del'){
+    // Abre modal de confirmação estilizada
+    const modal = document.getElementById('confirmModal');
+    const modalDesc = document.getElementById('modalDesc');
+    const compList = getComprasDoCliente(sel.id);
+    const comp = compList.find(c => (c.id||"") === id);
+    modalDesc.textContent = comp && comp.descricao ? `Excluir a compra: "${comp.descricao}"?` : "Excluir esta compra?";
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden','false');
+    // Guardar temporariamente o id alvo
+    modal.setAttribute('data-id', id);
+    return;
+  }
+}
+const btn = ev.target.closest(".cli-btn");
+      if(!btn) return;
+      // Remove seleção dos outros e adiciona no clicado
+      box.querySelectorAll(".cli-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      const id = btn.getAttribute("data-id") || "";
+      const sel = getSel();
+      if(!sel || !sel.id){ alert("Selecione um cliente na página principal antes."); return; }
+      const arr = getComprasDoCliente(sel.id);
+      const comp = arr.find(c=> (c.id||"") === id);
+      const det = document.getElementById("det-" + id);
+      if(!det) return;
+
+      if(!comp){
+        det.innerHTML = '<div class="card fade-enter">Não foi possível carregar os detalhes desta compra.</div>';
+        requestAnimationFrame(()=>det.querySelector('.fade-enter')?.classList.add('show'));
+        det.classList.add("open");
+        return;
+      }
+
+      const valorFmt = (comp.valor_centavos!=null) ? ('R$ '+centavosToReal(comp.valor_centavos)) : '—';
+      const parcFmt = (comp.fp==="cartao" || comp.fp==="dinheiro_parcelado") ? (comp.parcelas||"—") : "—";
+      const savedFmt = comp.savedAt ? new Date(comp.savedAt).toLocaleString() : "—";
+      const status = comp.status || "aberto";
+
+      det.innerHTML = `
+        <div class="card fade-enter" role="region" aria-label="Detalhes da compra">
+          <div class="stack" style="margin-top:0">
+            <span class="badge">Status: ${status}</span>
+            <span class="badge">Forma: ${fpLabel(comp.fp||"")}</span>
+            ${parcFmt !== "—" ? `<span class="badge">Parcelas: ${parcFmt}</span>` : ``}
+            <span class="badge">Valor: ${valorFmt}</span>
+          </div>
+          
+<div class="kv">
+  <div><b>Descrição</b></div><div data-f="descricao">${(comp.descricao||"—")}</div>
+  <div><b>Forma</b></div><div data-f="forma">${fpLabel(comp.fp||"")}</div>
+  <div><b>Parcelas</b></div><div data-f="parcelas">${parcFmt}</div>
+  <div><b>Valor</b></div><div data-f="valor">${valorFmt}</div>
+  <div><b>Status</b></div><div data-f="status">${status}</div>
+  <div><b>Vencimento</b></div><div data-f="venc">${formatDate(comp.venc)}</div>
+  <div><b>1º Pagamento</b></div><div data-f="primeiro">${formatDate(comp.primeiro)}</div>
+  <div><b>Registrado em</b></div><div data-f="savedAt">${savedFmt}</div>
+  
+</div>
+          </div>
+          <div class="stack actions">
+            <button class="btn small" data-act="edit" data-id="${id}">Editar compra</button>
+            <button class="btn small ghost" data-act="del" data-id="${id}">Excluir</button>
+          </div>
+        </div>
+      `;
+      
+      // toggle open/close
+      if(det.classList.contains("open")){
+        det.classList.remove("open");
+      }else{
+        det.classList.add("open");
+        requestAnimationFrame(()=>det.querySelector('.fade-enter')?.classList.add('show'));
+      }
+    });
+  }
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      return map[idCliente] || [];
+    }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+
+  const modal = document.getElementById('confirmModal');
+  const btnCancel = document.getElementById('modalCancel');
+  const btnConfirm = document.getElementById('modalConfirm');
+
+  function closeModal(){
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden','true');
+    modal.removeAttribute('data-id');
+  }
+
+  if(btnCancel){
+    btnCancel.addEventListener('click', closeModal);
+  }
+  if(modal){
+    const backdrop = modal.querySelector('.modal-backdrop');
+    if(backdrop){
+      backdrop.addEventListener('click', closeModal);
+    }
+  }
+  if(btnConfirm){
+    btnConfirm.addEventListener('click', ()=>{
+      const sel = getSel();
+      if(!sel || !sel.id){ closeModal(); return; }
+      const id = modal.getAttribute('data-id') || "";
+      if(!id){ closeModal(); return; }
+
+      // Remover do storage
+      const arr = getComprasDoCliente(sel.id).filter(c => (c.id||"") !== id);
+      setComprasDoCliente(sel.id, arr);
+
+      // Remover da tela: remove o wrapper do item (pai do det-card)
+      const det = document.getElementById('det-' + id);
+      if(det && det.parentElement){
+        det.parentElement.remove();
+      }
+
+      closeModal();
+    });
+  }
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); map[idCliente] = Array.isArray(arr)?arr:[]; localStorage.setItem(KEY_COM_MAP, JSON.stringify(map)); }catch(e){}
+  }
+
+  function showPage(which){
+    const hist = document.getElementById('page-historico');
+    const edit = document.getElementById('page-editor');
+    if(!hist || !edit) return;
+    if(which === 'editor'){
+      hist.classList.add('hidden'); hist.setAttribute('aria-hidden','true');
+      edit.classList.remove('hidden'); edit.setAttribute('aria-hidden','false');
+      window.scrollTo({top:0, behavior:'instant'});
+    }else{
+      edit.classList.add('hidden'); edit.setAttribute('aria-hidden','true');
+      hist.classList.remove('hidden'); hist.setAttribute('aria-hidden','false');
+      window.scrollTo({top:0, behavior:'instant'});
+    }
+  }
+
+  // Prepara binds do editor
+  function bindEditor(compraId){
+    const $ = (s)=>document.querySelector(s);
+    const sel = getSel();
+    const arr = (sel && sel.id) ? getComprasDoCliente(sel.id) : [];
+    const comp = arr.find(c => (c.id||"") === compraId);
+
+    // Atualiza pill do cliente se existir
+    const pillCli = document.getElementById('pillCli');
+    if(pillCli) pillCli.textContent = "Cliente: " + (sel && sel.nome ? sel.nome : "—");
+
+    // Preenche campos
+    if(comp){
+      $('#descricao') && ($('#descricao').value = comp.descricao || "");
+      $('#fp') && ($('#fp').value = comp.fp || "");
+      $('#parcelas') && ($('#parcelas').value = comp.parcelas || "");
+      if(comp.valor_centavos != null && $('#valor')){
+        const v = (Number(comp.valor_centavos)/100).toFixed(2).replace('.',',');
+        $('#valor').value = v;
+      }
+      $('#venc') && ($('#venc').value = comp.venc || "");
+      $('#primeiro') && ($('#primeiro').value = comp.primeiro || "");
+      $('#status') && ($('#status').value = comp.status || "aberto");
+      $('#id') && ($('#id').value = comp.id || compraId || "");
+    }else{
+      $('#id') && ($('#id').value = compraId || "(novo)");
+    }
+
+    // Botões do editor
+    const form = document.getElementById('formCompra');
+    if(form && !form.__bound){
+      form.__bound = true;
+      form.addEventListener('submit', (ev)=>{
+        ev.preventDefault();
+        const sel2 = getSel();
+        if(!sel2 || !sel2.id){ alert("Nenhum cliente selecionado."); return; }
+
+        const valorTxt = ($('#valor')?.value || '').trim().replace('.', '').replace(',', '.');
+        const valorNumber = isNaN(Number(valorTxt)) ? 0 : Number(valorTxt);
+        const valorCent = Math.round(valorNumber * 100);
+
+        const novo = {
+          id: ($('#id')?.value && $('#id').value !== "(novo)") ? $('#id').value : (comp?.id || String(Date.now())),
+          descricao: ($('#descricao')?.value || '').trim(),
+          fp: $('#fp')?.value || "",
+          parcelas: $('#parcelas')?.value ? Number($('#parcelas').value) : undefined,
+          venc: $('#venc')?.value || "",
+          primeiro: $('#primeiro')?.value || "",
+          valor_centavos: valorCent,
+          status: $('#status')?.value || "aberto",
+          savedAt: new Date().toISOString()
+        };
+
+        let lista = getComprasDoCliente(sel2.id);
+        const idx = lista.findIndex(c => (c.id||"") === novo.id);
+        if(idx >= 0) lista[idx] = novo; else lista.push(novo);
+        setComprasDoCliente(sel2.id, lista);
+
+        
+// Atualiza card e botão da compra na página de histórico
+try{
+  const btnCompra = document.querySelector('.cli-btn[data-id="' + novo.id + '"]');
+  if(btnCompra){ btnCompra.textContent = novo.descricao || '—'; }
+  const det = document.getElementById('det-' + novo.id);
+  if(det){
+    const card = det.querySelector('.card');
+    if(card){
+      const badges = card.querySelectorAll('.badge');
+      const valorFmt = (novo.valor_centavos!=null) ? ('R$ ' + (novo.valor_centavos/100).toFixed(2).replace('.',',')) : '—';
+      const parcFmt = (novo.fp==='cartao' || novo.fp==='dinheiro_parcelado') ? (novo.parcelas||'—') : '—';
+      const savedFmt = new Date(novo.savedAt).toLocaleString();
+      if(badges[0]) badges[0].textContent = 'Status: ' + (novo.status||'aberto');
+      if(badges[1]) badges[1].textContent = 'Forma: ' + (novo.fp==='cartao' ? 'Cartão de crédito' : novo.fp==='boleto' ? 'Boleto' : novo.fp==='dinheiro_parcelado' ? 'Dinheiro parcelado' : '—');
+      if(parcFmt!=='—' && badges[2]) badges[2].textContent = 'Parcelas: ' + parcFmt;
+      if(badges[3]) badges[3].textContent = 'Valor: ' + valorFmt;
+      // Atualiza tabela por data-f
+      const set = (k, v)=>{ const el = card.querySelector('[data-f="'+k+'"]'); if(el) el.textContent = v; };
+      set('descricao', novo.descricao || '—');
+      set('forma', (novo.fp==='cartao' ? 'Cartão de crédito' : novo.fp==='boleto' ? 'Boleto' : novo.fp==='dinheiro_parcelado' ? 'Dinheiro parcelado' : '—'));
+      set('parcelas', parcFmt);
+      set('valor', valorFmt);
+      set('status', novo.status || 'aberto');
+      set('venc', (novo.venc ? novo.venc.split('-').reverse().join('/') : '—'));
+      set('primeiro', (novo.primeiro ? novo.primeiro.split('-').reverse().join('/') : '—'));
+      set('savedAt', savedFmt);
+      
+    }
+  }
+}catch(e){console.error(e);}
+
+        // Toast
+        const t = document.getElementById('toast'); if(t){ t.textContent='Alterações salvas'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 1500); }
+
+        // Volta para histórico
+        showPage('historico');
+      });
+
+      const btnVoltar = document.getElementById('btnVoltar');
+      if(btnVoltar){
+        btnVoltar.addEventListener('click', ()=>{
+          showPage('historico');
+        });
+      }
+    }
+    // foca no primeiro campo
+    try { document.getElementById('descricao')?.focus(); } catch(e) {}
+  }
+
+  // Hook no handler do botão de ação [data-act="edit"] já existente,
+  // substituindo a navegação externa por abrir a aba interna de edição.
+  document.addEventListener('click', function(ev){
+    const a = ev.target.closest('[data-act="edit"]');
+    if(!a) return;
+    ev.preventDefault();
+    const id = a.getAttribute('data-id') || "";
+    if(!id) return;
+    showPage('editor');
+    bindEditor(id);
+  }, true);
+
+  // Expor no window para usos futuros se necessário
+  window.__crmShowEditor = function(id){ showPage('editor'); bindEditor(String(id||"")); };
+  window.__crmShowHistorico = function(){ showPage('historico'); };
+})();
+</script><script>
+(function(){
+  // Funcionalidade para o botão "Voltar" dentro do painel de exportação
+  const panel = document.getElementById('exportPanel');
+  const btnClose = document.getElementById('closeExport');
+  const btnOpen = document.getElementById('btnExportCSV');
+  const select = document.getElementById('exportCompra');
+
+  function closeExportPanel(){
+    if(!panel) return;
+    panel.classList.add('hidden');
+    panel.setAttribute('aria-hidden','true');
+    // Limpa seleção (opcional)
+    if(select){ try{ select.selectedIndex = -1; }catch(e){} }
+    // Retorna foco ao botão que abriu o painel
+    try{ btnOpen && btnOpen.focus(); }catch(e){}
+  }
+
+  if(btnClose && panel){
+    btnClose.addEventListener('click', closeExportPanel);
+  }
+
+  // Fecha com tecla ESC quando o painel estiver aberto
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape'){
+      if(panel && !panel.classList.contains('hidden')){
+        ev.preventDefault();
+        closeExportPanel();
+      }
+    }
+  }, true);
+})();
+</script><script>
+/* --- Enhancements: Botão "Fechar" do editor com retorno de foco e ESC --- */
+(function(){
+  var lastEditTrigger = null;
+
+  // Captura o botão que abriu o editor para devolver o foco depois
+  document.addEventListener('click', function(ev){
+    var trg = ev.target && ev.target.closest && ev.target.closest('[data-act="edit"]');
+    if(trg){ lastEditTrigger = trg; }
+  }, true);
+
+  function isEditorVisible(){
+    var edit = document.getElementById('page-editor');
+    return edit && !edit.classList.contains('hidden');
+  }
+
+  // Fecha o editor ao pressionar ESC
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape' && isEditorVisible()){
+      ev.preventDefault();
+      try{ window.__crmShowHistorico && window.__crmShowHistorico(); }catch(e){}
+      // devolve foco ao gatilho que abriu o editor
+      if(lastEditTrigger){ try{ lastEditTrigger.focus(); }catch(e){} }
+    }
+  }, true);
+
+  // Garante que o botão "Fechar" também devolva o foco ao gatilho
+  var btnVoltar = document.getElementById('btnVoltar');
+  if(btnVoltar && !btnVoltar.__closeEnhanced){
+    btnVoltar.__closeEnhanced = true;
+    btnVoltar.addEventListener('click', function(){
+      if(lastEditTrigger){ try{ lastEditTrigger.focus(); }catch(e){} }
+    }, true);
+  }
+})();
+</script><script>
+document.addEventListener('DOMContentLoaded', function(){
+  var backBtn = document.getElementById('btnVoltarCompras');
+  if(backBtn){
+    backBtn.addEventListener('click', function(ev){
+      ev.preventDefault();
+      var secHist = document.getElementById('sec-historico');
+      var secComp = document.getElementById('sec-compras');
+      if(secHist){ secHist.classList.add('hidden'); secHist.setAttribute('aria-hidden','true'); }
+      if(secComp){ secComp.classList.remove('hidden'); secComp.setAttribute('aria-hidden','false'); }
+      try{ window.scrollTo({top:0, behavior:'instant'});}catch(e){}
+    });
+  }
+});
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function loadMapa(){
+    try{ return JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); }catch(e){ return {}; }
+  }
+  function saveMapa(map){
+    localStorage.setItem(KEY_COM_MAP, JSON.stringify(map||{}));
+  }
+
+  function tryRenderHistorico(){
+    try{ if(typeof renderHistorico === "function") renderHistorico(); }catch(e){}
+    try{ if(typeof renderHistoricoSection === "function") renderHistoricoSection(); }catch(e){}
+    // também limpa a lista expandida do módulo avançado, se existir
+    try{
+      var box = document.getElementById("listaCompras");
+      if(box){ box.innerHTML = '<div style="opacity:.8">Sem compras cadastradas para o cliente selecionado.</div>'; }
+    }catch(e){}
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    var btn = document.getElementById("limparCompra");
+    if(!btn) return;
+    btn.addEventListener("click", function(ev){
+      ev.preventDefault();
+      var sel = getSel();
+      if(!sel || !sel.id){
+        alert("Selecione um cliente antes de limpar o histórico.");
+        return;
+      }
+      if(!confirm("Apagar TODAS as compras do histórico deste cliente?\n\nEsta ação não pode ser desfeita.")){
+        return;
+      }
+      var map = loadMapa();
+      if(map[sel.id] && Array.isArray(map[sel.id])){
+        map[sel.id] = []; // zera todas as compras do cliente atual
+        saveMapa(map);
+      }
+      tryRenderHistorico();
+      try{ window.scrollTo({top:0, behavior:'instant'});}catch(e){}
+      alert("Histórico apagado para o cliente: " + (sel.nome || ""));
+    });
+  });
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+  function setComprasDoCliente(idCliente, arr){
+    try{
+      const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}");
+      map[idCliente] = Array.isArray(arr) ? arr : [];
+      localStorage.setItem(KEY_COM_MAP, JSON.stringify(map));
+    }catch(e){}
+  }
+  function performDelete(clienteId, compraId){
+    // remove do storage
+    const arr = getComprasDoCliente(clienteId).filter(c => (c.id||"") !== compraId);
+    setComprasDoCliente(clienteId, arr);
+    // remove do DOM (cartão + botão)
+    try{
+      const det = document.getElementById('det-' + compraId);
+      if(det && det.parentElement){ det.parentElement.remove(); }
+    }catch(e){}
+    // refresca tabela/estados
+    try{ if(typeof renderHistorico === 'function') renderHistorico(); }catch(e){}
+    try{ if(typeof renderHistoricoSection === 'function') renderHistoricoSection(); }catch(e){}
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    const box = document.getElementById('listaCompras');
+    if(!box) return;
+
+    box.addEventListener('click', function(ev){
+      const delBtn = ev.target && ev.target.closest && ev.target.closest('[data-act="del"]');
+      if(!delBtn) return;
+      ev.preventDefault();
+
+      const id = delBtn.getAttribute('data-id') || "";
+      const sel = getSel();
+      if(!sel || !sel.id){ alert("Selecione um cliente na página principal antes."); return; }
+
+      const modal = document.getElementById('confirmModal');
+      const modalDesc = document.getElementById('modalDesc');
+      const btnConfirm = document.getElementById('modalConfirm');
+
+      if(modal && modalDesc && btnConfirm){
+        // Usa o modal estilizado se existir
+        try{
+          const comp = (getComprasDoCliente(sel.id)||[]).find(c => (c.id||"") === id);
+          modalDesc.textContent = comp && comp.descricao ? `Excluir a compra: "${comp.descricao}"?` : "Excluir esta compra?";
+        }catch(e){}
+        modal.setAttribute('data-id', id);
+        modal.classList.remove('hidden');
+        modal.setAttribute('aria-hidden','false');
+
+        // Garante que o botão confirmar executa a exclusão correta (rebinda com escopo atual)
+        if(!btnConfirm.__boundDelFix){
+          btnConfirm.__boundDelFix = true;
+          btnConfirm.addEventListener('click', function(){
+            const currentSel = getSel();
+            const targetId = modal.getAttribute('data-id') || "";
+            if(currentSel && currentSel.id && targetId){
+              performDelete(currentSel.id, targetId);
+            }
+            // fechar modal
+            try{
+              modal.classList.add('hidden');
+              modal.setAttribute('aria-hidden','true');
+              modal.removeAttribute('data-id');
+            }catch(e){}
+          });
+        }
+      } else {
+        // Fallback simples
+        if(confirm("Excluir esta compra?")){
+          performDelete(sel.id, id);
+        }
+      }
+    }, true);
+  });
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+
+  function getSel(){
+    try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; }
+  }
+
+  function resetHistoricoUI(){
+    try{
+      const box = document.getElementById("listaCompras");
+      if(box){
+        box.innerHTML = "";
+        box.classList.add("hidden");
+        box.setAttribute("aria-hidden","true");
+      }
+    }catch(e){}
+    try{
+      const panel = document.getElementById("exportPanel");
+      const select = document.getElementById("exportCompra");
+      if(panel){
+        panel.classList.add("hidden");
+        panel.setAttribute("aria-hidden","true");
+      }
+      if(select){ select.innerHTML = ""; }
+    }catch(e){}
+    try{
+      const modal = document.getElementById("confirmModal");
+      if(modal){
+        modal.classList.add("hidden");
+        modal.setAttribute("aria-hidden","true");
+        modal.removeAttribute("data-id");
+      }
+    }catch(e){}
+    try{
+      const pillCli = document.getElementById("histCliente");
+      const pillSts = document.getElementById("histStatus");
+      if(pillCli) pillCli.textContent = "Cliente: —";
+      if(pillSts) pillSts.textContent = "Status do cliente: —";
+    }catch(e){}
+    try{
+      const histTable = document.getElementById("histTable");
+      if(histTable){ histTable.innerHTML = '<div class="empty">Nenhum cliente selecionado. Selecione um cliente para ver o histórico.</div>'; }
+    }catch(e){}
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    document.addEventListener("click", function(ev){
+      const btn = ev.target && ev.target.closest && ev.target.closest('#lista .cli-btn');
+      if(btn){ setTimeout(resetHistoricoUI, 0); }
+    }, true);
+
+    const voltar = document.getElementById("voltarClientes");
+    if(voltar && !voltar.__boundReset){
+      voltar.__boundReset = true;
+      voltar.addEventListener("click", function(){
+        resetHistoricoUI();
+      }, true);
+    }
+
+    const btnHistorico = document.getElementById("btnHistorico");
+    if(btnHistorico && !btnHistorico.__boundReset){
+      btnHistorico.__boundReset = true;
+      btnHistorico.addEventListener("click", function(){
+        resetHistoricoUI();
+        try{ if(typeof renderHistoricoSection === "function") renderHistoricoSection(); }catch(e){}
+      }, true);
+    }
+  });
+})();
+</script><script>
+(function(){
+  const KEY_CLI = "crm_clientes_lista_v2";
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function loadClientes(){ try{ return JSON.parse(localStorage.getItem(KEY_CLI)||"[]"); }catch(e){ return []; } }
+  function saveClientes(arr){ localStorage.setItem(KEY_CLI, JSON.stringify(arr||[])); }
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function setSel(cli){ localStorage.setItem(KEY_SEL, JSON.stringify(cli||{})); }
+  function loadMapa(){ try{ return JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); }catch(e){ return {}; } }
+  function saveMapa(mp){ localStorage.setItem(KEY_COM_MAP, JSON.stringify(mp||{})); }
+
+  // Anexa um botão "Excluir" em cada item da lista após o renderClientes original
+  function enhanceClientList(){
+    var list = document.getElementById("lista");
+    if(!list) return;
+    // Transforma cada botão em uma "linha" com o botão de excluir
+    Array.from(list.children).forEach((child, idx)=>{
+      // Evita duplicar caso já tenha sido convertido
+      if(child.classList && child.classList.contains("cli-row")) return;
+
+      
+if(child.tagName === "BUTTON" && child.classList.contains("cli-btn")){
+  const btn = child;
+  // cria wrapper sem clonar para manter listeners originais
+  const row = document.createElement("div");
+  row.className = "cli-row";
+  // cria botão excluir
+  const del = document.createElement("button");
+  del.className = "btn-del-cli";
+  del.type = "button";
+  del.setAttribute("data-act","del-cli");
+  del.setAttribute("data-idx", String(btn.getAttribute("data-idx")||idx));
+  del.textContent = "Excluir";
+  // insere wrapper e move o botão original para dentro dele
+  btn.parentNode.insertBefore(row, btn);
+  row.appendChild(btn);
+  row.appendChild(del);
+}
+});
+  }
+
+  // Escuta clique em "Excluir" (delegation na própria lista)
+  document.addEventListener("click", function(ev){
+    var del = ev.target && ev.target.closest && ev.target.closest(".btn-del-cli[data-act='del-cli']");
+    if(!del) return;
+    ev.preventDefault();
+    var idx = Number(del.getAttribute("data-idx"));
+    var arr = loadClientes();
+    if(!(idx >= 0 && idx < arr.length)){ alert("Cliente não encontrado."); return; }
+    var cli = arr[idx];
+
+    if(!confirm('Excluir o cliente "'+(cli.nome||'')+'" e TODO o histórico de compras dele?')) return;
+
+    // remove do array de clientes
+    arr.splice(idx, 1);
+    saveClientes(arr);
+
+    // remove todas as compras do cliente
+    try{
+      var mp = loadMapa();
+      if(cli && cli.id && mp.hasOwnProperty(cli.id)){ delete mp[cli.id]; saveMapa(mp); }
+    }catch(e){}
+
+    // limpa seleção se for o cliente ativo
+    try{
+      var sel = getSel();
+      if(sel && sel.id && cli && cli.id && sel.id === cli.id){
+        setSel({}); // limpa
+      }
+    }catch(e){}
+
+    // Re-renderiza a lista (chamando a função já existente, se houver)
+    try{
+      if(typeof renderClientes === "function"){ renderClientes(); }
+      // após render, reanexa os botões excluir
+      setTimeout(enhanceClientList, 0);
+    }catch(e){}
+
+    // Volta para a seção de clientes se estiver em outra
+    try{
+      var secCli = document.getElementById("sec-clientes");
+      var secCom = document.getElementById("sec-compras");
+      var secHist = document.getElementById("sec-historico");
+      if(secCli && secCom && secHist){
+        secCom.classList.add("hidden"); secCom.setAttribute("aria-hidden","true");
+        secHist.classList.add("hidden"); secHist.setAttribute("aria-hidden","true");
+        secCli.classList.remove("hidden"); secCli.setAttribute("aria-hidden","false");
+      }
+    }catch(e){}
+  }, true);
+
+  // Monkey-patch do renderClientes para adicionar o botão de excluir após cada render
+  document.addEventListener("DOMContentLoaded", function(){
+    if(typeof renderClientes === "function" && !renderClientes.__patchedDelBtn){
+      const _orig = renderClientes;
+      renderClientes = function(){
+        _orig();
+        enhanceClientList();
+      };
+      renderClientes.__patchedDelBtn = true;
+      // Executa uma vez após carregar
+      try{ enhanceClientList(); }catch(e){}
+    }else{
+      // fallback: tenta anexar assim mesmo
+      try{ enhanceClientList(); }catch(e){}
+    }
+  });
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+
+  function fillCompraSelect(){
+    const sel = getSel();
+    const select = document.getElementById("compraSelect");
+    if(!select) return 0;
+    select.innerHTML = "";
+    if(!sel || !sel.id){
+      const opt = document.createElement("option");
+      opt.value = ""; opt.textContent = "Nenhum cliente selecionado";
+      select.appendChild(opt); return 0;
+    }
+    const arr = getComprasDoCliente(sel.id) || [];
+    if(!arr.length){
+      const opt = document.createElement("option");
+      opt.value = ""; opt.textContent = "Sem compras para este cliente";
+      select.appendChild(opt); return 0;
+    }
+    arr.forEach(c=>{
+      const opt = document.createElement("option");
+      opt.value = c.id || "";
+      opt.textContent = c.descricao || "—";
+      select.appendChild(opt);
+    });
+    return arr.length;
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    const panel = document.getElementById("panelSelCompra");
+    const btn = document.getElementById("btnSelCompraWpp");
+    if(!panel || !btn) return;
+
+    btn.addEventListener("click", function(){
+      const count = fillCompraSelect();
+      panel.classList.remove("hidden");
+      panel.setAttribute("aria-hidden","false");
+      try{
+        const sel = document.getElementById("compraSelect");
+        if(sel){ sel.focus(); }
+      }catch(e){}
+      if(!count){
+        alert("Nenhuma compra encontrada para o cliente atual.");
+      }
+    });
+
+    // Auto-manter select coerente quando salvar uma nova compra
+    try{
+      const btnSalvar = document.getElementById("salvarCompra");
+      if(btnSalvar && !btnSalvar.__boundSelCompraSync){
+        btnSalvar.__boundSelCompraSync = true;
+        btnSalvar.addEventListener("click", function(){
+          // breve atraso para esperar a compra ser salva
+          setTimeout(function(){
+            if(!panel.classList.contains("hidden")) fillCompraSelect();
+          }, 50);
+        });
+      }
+    }catch(e){}
+  });
+})();
+</script><script>
+(function(){
+  const $ = (s)=>document.querySelector(s);
+  const KEY_CLI = "crm_clientes_lista_v2";
+  const KEY_SEL = "crm_cliente_selecionado";
+
+  function loadClientes(){ try{ return JSON.parse(localStorage.getItem(KEY_CLI)||"[]"); }catch(e){ return []; } }
+  function setSel(cli){ localStorage.setItem(KEY_SEL, JSON.stringify(cli||{})); }
+
+  function showCompras(){
+    const secClientes = document.getElementById("sec-clientes");
+    const secCompras = document.getElementById("sec-compras");
+    if(secClientes){ secClientes.classList.add("hidden"); secClientes.setAttribute("aria-hidden","true"); }
+    if(secCompras){ secCompras.classList.remove("hidden"); secCompras.setAttribute("aria-hidden","false"); }
+    try{
+      if(typeof atualizarStatus==="function") atualizarStatus();
+      if(typeof hydrateCompras==="function") hydrateCompras();
+      if(typeof renderUltimaCompra==="function") renderUltimaCompra();
+      if(typeof renderHistorico==="function") renderHistorico();
+    }catch(e){}
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    const lista = document.getElementById("lista");
+    if(!lista || lista.__delegateBound) return;
+    lista.__delegateBound = true;
+    lista.addEventListener("click", function(ev){
+      const btn = ev.target && ev.target.closest && ev.target.closest(".cli-btn");
+      if(!btn) return;
+      const idx = Number(btn.getAttribute("data-idx"));
+      const arr = loadClientes();
+      const cliente = arr[idx];
+      if(!cliente){ alert("Cliente não encontrado."); return; }
+      setSel(cliente);
+      showCompras();
+      try{
+        const num = document.getElementById("numero");
+        if(num && cliente.numero){ num.value = cliente.numero; }
+      }catch(e){}
+    });
+  });
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+  function fpLabel(v){
+    return v==="cartao" ? "Cartão de crédito"
+         : v==="boleto" ? "Boleto"
+         : v==="dinheiro_parcelado" ? "Dinheiro parcelado"
+         : "—";
+  }
+  function formatDate(iso){
+    if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "—";
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function centavosToReal(cents){
+    const n = Number(cents||0)/100;
+    return n.toFixed(2).replace('.',',');
+  }
+  function needsParcelas(fp){ return fp==="cartao" || fp==="dinheiro_parcelado"; }
+
+  function fillCompraSelect(){
+    const select = document.getElementById("compraSelect");
+    if(!select) return 0;
+    select.innerHTML = "";
+    const sel = getSel();
+    if(!sel || !sel.id){
+      const opt = document.createElement("option");
+      opt.value = ""; opt.textContent = "Nenhum cliente selecionado";
+      select.appendChild(opt);
+      return 0;
+    }
+    const arr = getComprasDoCliente(sel.id) || [];
+    if(!arr.length){
+      const opt = document.createElement("option");
+      opt.value = ""; opt.textContent = "Sem compras para este cliente";
+      select.appendChild(opt);
+      return 0;
+    }
+    arr.forEach(c=>{
+      const opt = document.createElement("option");
+      opt.value = c.id || "";
+      const vencFmt = formatDate(c.venc);
+      const parcFmt = needsParcelas(c.fp||"") ? (c.parcelas||"—") : "—";
+      const valFmt = (c.valor_centavos!=null) ? ("R$ "+centavosToReal(c.valor_centavos)) : "—";
+      opt.textContent = (c.descricao||"—") + (vencFmt!=="—" ? (" — " + vencFmt) : "") + (parcFmt!=="—" ? (" ("+parcFmt+"x)") : "") + (valFmt!=="—" ? (" — "+valFmt) : "");
+      select.appendChild(opt);
+    });
+    return arr.length;
+  }
+
+  function messageFor(sel, comp){
+    const nome = (sel && sel.nome) ? sel.nome : "";
+    const val = (comp && comp.valor_centavos!=null) ? ("R$ " + centavosToReal(comp.valor_centavos)) : "—";
+    const venc = comp && comp.venc ? formatDate(comp.venc) : "—";
+    const parc = (comp && needsParcelas(comp.fp||"")) ? (comp.parcelas || "—") : "—";
+    const forma = fpLabel(comp && comp.fp || "");
+
+    const cumprimento = nome ? `Olá, ${nome}!` : `Olá!`;
+    const corpo = `Segue o lembrete da sua compra:`;
+    const itens = [
+      `• Descrição: ${comp?.descricao || "—"}`,
+      `• Forma de pagamento: ${forma}`,
+      (parc!=="—" ? `• Parcelas: ${parc}` : null),
+      `• Valor: ${val}`,
+      `• Vencimento: ${venc}`
+    ].filter(Boolean).join("\\n");
+
+    const rodape = `Caso já tenha pago, por favor desconsidere. Qualquer dúvida, estou à disposição.`;
+    return `${cumprimento}\n\n${corpo}\n${itens}\n\n${rodape}`;
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    const btnEnviar = document.getElementById("btnEnviar");
+    const panel = document.getElementById("panelSelCompra");
+    const select = document.getElementById("compraSelect");
+
+    if(!btnEnviar) return;
+
+    // Primeira etapa: ao clicar em Enviar, se a compra ainda não foi escolhida, mostra o seletor e interrompe o envio.
+    btnEnviar.addEventListener("click", function(ev){
+      const sel = getSel();
+      if(!sel || !sel.id){
+        // sem cliente: deixa fluxo normal avisar sobre número inválido
+        return;
+      }
+
+      // Se o painel está oculto ou não há opção selecionada, ABRE e pede escolha
+      const needOpen = !panel || panel.classList.contains("hidden");
+      const chosen = select && select.value;
+      if(needOpen || !chosen){
+        // impedir envio nesta primeira vez
+        ev.preventDefault();
+        ev.stopPropagation();
+        if(panel){
+          fillCompraSelect();
+          panel.classList.remove("hidden");
+          panel.setAttribute("aria-hidden","false");
+          try{ select && select.focus(); }catch(e){}
+        }
+        // marca estado para próxima tentativa
+        btnEnviar.dataset.awaitingCompra = "1";
+        return;
+      }
+
+      // Se já existe compra escolhida e passamos da fase de seleção, personalize a mensagem antes de enviar
+      try{
+        const arr = getComprasDoCliente(sel.id) || [];
+        const comp = arr.find(c => (c.id||"") === select.value) || arr[arr.length-1] || null;
+        if(comp){
+          const msg = messageFor(sel, comp);
+          const ta = document.getElementById("mensagem");
+          if(ta) ta.value = msg;
+        }
+      }catch(e){}
+      // deixa fluir para o handler existente que abre o WhatsApp
+      // (não chamamos preventDefault aqui)
+      delete btnEnviar.dataset.awaitingCompra;
+    }, true);
+
+    // Também, quando o usuário escolher uma compra manualmente, já personaliza a mensagem
+    if(select){
+      select.addEventListener("change", function(){
+        const sel = getSel();
+        if(!sel || !sel.id) return;
+        const arr = getComprasDoCliente(sel.id) || [];
+        const comp = arr.find(c => (c.id||"") === select.value) || null;
+        if(comp){
+          const ta = document.getElementById("mensagem");
+          if(ta) ta.value = messageFor(sel, comp);
+        }
+      });
+    }
+
+    // Depois de salvar uma nova compra, se o painel estiver aberto, recarrega as opções
+    const btnSalvar = document.getElementById("salvarCompra");
+    if(btnSalvar && !btnSalvar.__boundSelCompraSync2){
+      btnSalvar.__boundSelCompraSync2 = true;
+      btnSalvar.addEventListener("click", function(){
+        setTimeout(function(){
+          if(panel && !panel.classList.contains("hidden")) fillCompraSelect();
+        }, 80);
+      });
+    }
+  });
+})();
+</script><script>
+(function(){
+  const KEY_SEL = "crm_cliente_selecionado";
+  const KEY_COM_MAP = "whapi_crm_compras_por_cliente";
+
+  function getSel(){ try{ return JSON.parse(localStorage.getItem(KEY_SEL)||"{}"); }catch(e){ return {}; } }
+  function getComprasDoCliente(idCliente){
+    try{ const map = JSON.parse(localStorage.getItem(KEY_COM_MAP)||"{}"); return map[idCliente] || []; }catch(e){ return []; }
+  }
+  function fpLabel(v){
+    return v==="cartao" ? "Cartão de crédito"
+         : v==="boleto" ? "Boleto"
+         : v==="dinheiro_parcelado" ? "Dinheiro parcelado"
+         : "—";
+  }
+  function needsParcelas(fp){ return fp==="cartao" || fp==="dinheiro_parcelado"; }
+  function formatDate(iso){
+    if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "—";
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function centavosToReal(cents){
+    const n = Number(cents||0)/100;
+    return n.toFixed(2).replace('.',',');
+  }
+
+  function buildHumanizedMessage(sel, comp){
+    const nome = (sel && sel.nome) ? sel.nome.split(" ")[0] : ""; // usa primeiro nome se possível
+    const saudacao = nome ? `Olá, ${nome}! Tudo bem?` : `Olá! Tudo bem?`;
+
+    const desc = comp?.descricao || "sua compra";
+    const forma = fpLabel(comp?.fp || "");
+    const parcelas = needsParcelas(comp?.fp||"") ? (comp?.parcelas || "—") : null;
+    const valor = (comp && comp.valor_centavos!=null) ? ("R$ " + centavosToReal(comp.valor_centavos)) : "—";
+    const venc = comp?.venc ? formatDate(comp.venc) : "—";
+
+    const corpo = `Passando para te lembrar com carinho sobre ${desc}.`;
+    const detalhes = [
+      `• Valor: ${valor}`,
+      `• Forma de pagamento: ${forma}`,
+      parcelas ? `• Parcelas: ${parcelas}` : null,
+      `• Vencimento: ${venc}`
+    ].filter(Boolean).join("\n");
+
+    const call = `Se já tiver pago, por favor desconsidere 🙏. Se precisar, posso te enviar o código/recibo novamente ou combinar a melhor forma.`;
+    const cta = `Me avisa por aqui se posso te ajudar com algo ou quando conseguir realizar o pagamento? 🙂`;
+    const assinatura = `Obrigado(a)!`;
+
+    return `${saudacao}
+
+${corpo}
+${detalhes}
+
+${call}
+${cta}
+
+${assinatura}`;
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    const select = document.getElementById("compraSelect");
+    // Quando escolher uma compra manualmente, gera a mensagem humanizada
+    if(select && !select.__boundHumanized){
+      select.__boundHumanized = true;
+      select.addEventListener("change", function(){
+        const sel = getSel();
+        if(!sel || !sel.id) return;
+        const arr = getComprasDoCliente(sel.id) || [];
+        const comp = arr.find(c => (c.id||"") === select.value) || null;
+        if(!comp) return;
+        const ta = document.getElementById("mensagem");
+        if(ta){ ta.value = buildHumanizedMessage(sel, comp); }
+      });
+    }
+
+    // No botão Enviar: se houver compra escolhida e a mensagem estiver vazia ou padrão, substitui por humanizada
+    const btnEnviar = document.getElementById("btnEnviar");
+    if(btnEnviar && !btnEnviar.__boundHumanizedSend){
+      btnEnviar.__boundHumanizedSend = true;
+      btnEnviar.addEventListener("click", function(){
+        const sel = getSel();
+        if(!sel || !sel.id) return;
+        const arr = getComprasDoCliente(sel.id) || [];
+        const chosenId = (document.getElementById("compraSelect")||{}).value || "";
+        const comp = arr.find(c => (c.id||"") === chosenId) || arr[arr.length-1] || null;
+        if(!comp) return;
+
+        const ta = document.getElementById("mensagem");
+        if(!ta) return;
+        const atual = (ta.value||"").trim();
+        const isDefault = atual.startsWith("Olá!") || atual === "" || /lembrete referente ao vencimento/.test(atual);
+        if(isDefault){
+          ta.value = buildHumanizedMessage(sel, comp);
+        }
+      }, true);
+    }
+  });
+})();
+</script>
+
+  <!-- Script Unificado: Firebase + Controle de Vistas (Login/Cadastro ↔ CRM) -->
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(start \"\" \"c:\\Users\\Eduar\\Desktop\\SITES\\App Ricardo\\whapi_login_crm_unificado_responsivo_full_FIX2_CORRIGIDO (1).html\")",
+      "Bash(netlify deploy:*)",
+      "Bash(copy \"whapi_login_crm_unificado_responsivo_full_FIX2_CORRIGIDO (1).html\" index.html)",
+      "Bash(timeout 300 netlify deploy --prod)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

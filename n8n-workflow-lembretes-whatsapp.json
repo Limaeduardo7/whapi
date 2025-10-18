@@ -1,0 +1,170 @@
+{
+  "name": "Lembretes WhatsApp - CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "node-1",
+      "name": "Agendar Diariamente 9h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "projectId": "whapi-crm",
+        "operation": "getAll",
+        "collection": "compras"
+      },
+      "id": "node-2",
+      "name": "Buscar Compras Firestore",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "credentials": {
+        "googleApi": {
+          "id": "SUBSTITUA_PELO_ID_DA_SUA_CREDENCIAL",
+          "name": "Firebase WhatsApp CRM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const hoje = new Date();\nhoje.setHours(0, 0, 0, 0);\n\nconst output = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n  \n  // Pular se já está pago\n  if (data.status === 'pago') continue;\n  \n  // Converter vencimento\n  let vencDate;\n  if (data.vencimento) {\n    // Se for string ISO (YYYY-MM-DD)\n    if (typeof data.vencimento === 'string') {\n      vencDate = new Date(data.vencimento + 'T00:00:00');\n    } \n    // Se for timestamp do Firestore\n    else if (data.vencimento._seconds) {\n      vencDate = new Date(data.vencimento._seconds * 1000);\n    }\n    // Se for Date object\n    else {\n      vencDate = new Date(data.vencimento);\n    }\n  } else {\n    continue; // Pular se não tem vencimento\n  }\n  \n  vencDate.setHours(0, 0, 0, 0);\n  \n  // Calcular diferença de dias\n  const diffTime = vencDate - hoje;\n  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));\n  \n  // REGRAS DE ENVIO:\n  // - 3 dias antes: lembrete amigável\n  // - No dia (0): lembrete urgente  \n  // - 1 dia atrasado: cobrança\n  const deveEnviar = diffDays === 3 || diffDays === 0 || diffDays === -1;\n  \n  if (!deveEnviar) continue;\n  \n  // Verificar se já enviou hoje (evitar duplicatas)\n  const chaveEnvio = `lembrete_${data.id || item.id}_${hoje.toISOString().split('T')[0]}`;\n  // Nota: Você pode adicionar lógica para verificar no Firestore se já enviou\n  \n  // Formatar valor\n  const valor = data.valor_centavos \n    ? (data.valor_centavos / 100).toFixed(2).replace('.', ',') \n    : '0,00';\n  \n  // Formatar vencimento\n  const vencFormatado = vencDate.toLocaleDateString('pt-BR');\n  \n  // Determinar tipo de mensagem\n  let statusMsg = '';\n  let emoji = '';\n  let tipoMensagem = '';\n  \n  if (diffDays === 3) {\n    statusMsg = '⏰ Vence em 3 dias';\n    emoji = '📅';\n    tipoMensagem = 'lembrete_amigavel';\n  } else if (diffDays === 0) {\n    statusMsg = '🔔 Vence HOJE';\n    emoji = '⏰';\n    tipoMensagem = 'lembrete_urgente';\n  } else if (diffDays === -1) {\n    statusMsg = '⚠️ Vencida há 1 dia';\n    emoji = '🚨';\n    tipoMensagem = 'cobranca';\n  }\n  \n  // Montar mensagem personalizada\n  let mensagem = `${emoji} Olá *${data.nome_cliente || 'Cliente'}*! 👋\\n\\n`;\n  \n  if (tipoMensagem === 'lembrete_amigavel') {\n    mensagem += `Este é um lembrete amigável sobre o vencimento da sua compra.\\n\\n`;\n  } else if (tipoMensagem === 'lembrete_urgente') {\n    mensagem += `⚡ Atenção: Sua compra vence *HOJE*!\\n\\n`;\n  } else if (tipoMensagem === 'cobranca') {\n    mensagem += `⚠️ Sua compra está com *1 dia de atraso*.\\n\\n`;\n  }\n  \n  mensagem += `📋 *Detalhes da compra:*\\n`;\n  mensagem += `• Descrição: ${data.descricao || '(não informada)'}\\n`;\n  \n  if (data.forma_pagamento) {\n    const fpLabel = {\n      'cartao': 'Cartão de crédito',\n      'boleto': 'Boleto',\n      'dinheiro_parcelado': 'Dinheiro parcelado',\n      'pix': 'PIX'\n    }[data.forma_pagamento] || data.forma_pagamento;\n    mensagem += `• Forma de pagamento: ${fpLabel}\\n`;\n  }\n  \n  if (data.parcelas && data.parcelas > 1) {\n    mensagem += `• Parcelas: ${data.parcelas}x\\n`;\n  }\n  \n  mensagem += `• Valor: R$ ${valor}\\n`;\n  mensagem += `• Vencimento: ${vencFormatado}\\n`;\n  mensagem += `• Status: ${statusMsg}\\n\\n`;\n  \n  if (tipoMensagem === 'cobranca') {\n    mensagem += `Por favor, regularize o pagamento o quanto antes para evitar juros e multas. 🙏\\n\\n`;\n  } else {\n    mensagem += `Por gentileza, realize o pagamento até a data acordada. `;\n    mensagem += `Caso já tenha efetuado, favor desconsiderar esta mensagem. 🙏\\n\\n`;\n  }\n  \n  mensagem += `_Atenciosamente,_\\n`;\n  mensagem += `_Equipe de Atendimento_`;\n  \n  // Normalizar telefone (remover caracteres especiais, adicionar DDI)\n  let telefone = (data.telefone || '').replace(/\\D/g, '');\n  \n  // Adicionar código do Brasil se não tiver\n  if (telefone && !telefone.startsWith('55')) {\n    telefone = '55' + telefone;\n  }\n  \n  // Validar telefone (mínimo 12 dígitos: 55 + DDD + número)\n  if (!telefone || telefone.length < 12) {\n    console.log(`Telefone inválido para ${data.nome_cliente}: ${telefone}`);\n    continue;\n  }\n  \n  output.push({\n    json: {\n      telefone: telefone,\n      mensagem: mensagem,\n      compra_id: data.id || item.id,\n      cliente_id: data.cliente_id,\n      nome_cliente: data.nome_cliente,\n      dias_vencimento: diffDays,\n      tipo_mensagem: tipoMensagem,\n      valor_centavos: data.valor_centavos,\n      vencimento: vencFormatado\n    }\n  });\n}\n\nconsole.log(`${output.length} mensagens serão enviadas`);\nreturn output;"
+      },
+      "id": "node-3",
+      "name": "Filtrar e Formatar Mensagens",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8080/message/sendText/lembretes-crm",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.telefone }}\",\n  \"text\": \"{{ $json.mensagem }}\"\n}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 5000
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "node-4",
+      "name": "Enviar WhatsApp via Evolution API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [850, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SUBSTITUA_PELO_ID_EVOLUTION_API",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "projectId": "whapi-crm",
+        "operation": "create",
+        "collection": "lembretes_enviados",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "compra_id": "={{ $('Filtrar e Formatar Mensagens').item.json.compra_id }}",
+            "cliente_id": "={{ $('Filtrar e Formatar Mensagens').item.json.cliente_id }}",
+            "telefone": "={{ $('Filtrar e Formatar Mensagens').item.json.telefone }}",
+            "mensagem": "={{ $('Filtrar e Formatar Mensagens').item.json.mensagem }}",
+            "tipo_mensagem": "={{ $('Filtrar e Formatar Mensagens').item.json.tipo_mensagem }}",
+            "dias_vencimento": "={{ $('Filtrar e Formatar Mensagens').item.json.dias_vencimento }}",
+            "enviado_em": "={{ $now }}",
+            "status": "enviado",
+            "response_code": "={{ $('Enviar WhatsApp via Evolution API').item.json.status || 'ok' }}"
+          }
+        }
+      },
+      "id": "node-5",
+      "name": "Registrar Envio no Firestore",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1,
+      "position": [1050, 300],
+      "credentials": {
+        "googleApi": {
+          "id": "SUBSTITUA_PELO_ID_DA_SUA_CREDENCIAL",
+          "name": "Firebase WhatsApp CRM"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Agendar Diariamente 9h": {
+      "main": [
+        [
+          {
+            "node": "Buscar Compras Firestore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Compras Firestore": {
+      "main": [
+        [
+          {
+            "node": "Filtrar e Formatar Mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar e Formatar Mensagens": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp via Evolution API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar WhatsApp via Evolution API": {
+      "main": [
+        [
+          {
+            "node": "Registrar Envio no Firestore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2025-01-14T00:00:00.000Z",
+  "versionId": "1"
+}
